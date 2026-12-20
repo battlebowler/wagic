@@ -699,7 +699,11 @@ bool SdlApp::OnInit()
 #endif
 	if (!Surf_Display)
 	{
+#ifdef WIN32
 		MessageBoxA(NULL, SDL_GetError(), "SDL_SetVideoMode failed", MB_OK | MB_ICONERROR);
+#else
+		fprintf(stderr, "SDL_SetVideoMode failed: %s\n", SDL_GetError());
+#endif
 		return false;
 	}
 	SDL_WM_SetCaption(g_launcher->GetName(), "");

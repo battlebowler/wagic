@@ -1,0 +1,99 @@
+buildscript {
+    repositories {
+        google()
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'com.android.tools.build:gradle:8.2.0'
+    }
+}
+
+apply plugin: 'com.android.application'
+
+// Version is derived from Wagic's own build.number.properties -- the same source of truth the ant/
+// Travis build and the engine use -- so the Gradle build stays in lockstep with upstream versioning
+// and nothing has to be bumped in two places.
+def buildProps = new Properties()
+file('../build.number.properties').withInputStream { buildProps.load(it) }
+def verMajor = ((buildProps['build.major'] ?: '0') as String).trim() as int
+def verMinor = ((buildProps['build.minor'] ?: '0') as String).trim() as int
+def verPoint = ((buildProps['build.point'] ?: '0') as String).trim() as int
+def wagicVersionName = "${verMajor}.${verMinor}.${verPoint}"
+def wagicVersionCode = verMajor * 10000 + verMinor * 100 + verPoint
+
+android {
+    namespace 'net.wagic.app'
+    compileSdk 34
+    ndkVersion "25.2.9519653"
+
+    defaultConfig {
+        applicationId "net.wagic.app"
+        minSdk 21
+        targetSdk 34
+        versionCode wagicVersionCode
+        versionName wagicVersionName
+
+        ndk {
+            abiFilters 'arm64-v8a'
+        }
+
+        externalNativeBuild {
+            ndkBuild {
+                arguments 'NDK_PROJECT_PATH=.'
+            }
+        }
+    }
+
+    // Reuse the existing ndk-build makefiles (jni/Android.mk) -- the same native build the ant/Travis
+    // path runs -- so Gradle and ant compile identical native code and stay interchangeable.
+    externalNativeBuild {
+        ndkBuild {
+            path 'jni/Android.mk'
+        }
+    }
+
+    // Map Gradle's sourceSets onto Wagic's existing (ant-style) layout instead of restructuring the
+    // project, so both build systems share the same manifest, sources, resources and assets.
+    sourceSets {
+        main {
+            manifest.srcFile 'AndroidManifest.xml'
+            java.srcDirs = ['src']
+            res.srcDirs = ['res']
+            assets.srcDirs = ['assets']
+            jniLibs.srcDir 'libs'
+        }
+    }
+
+    buildTypes {
+        debug {
+            debuggable true
+        }
+        release {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+        }
+    }
+
+    buildFeatures {
+        prefab false
+    }
+}
+
+dependencies {
+    implementation 'org.jsoup:jsoup:1.15.3'
+    implementation('com.googlecode.json-simple:json-simple:1.1.1') {
+        exclude group: 'junit', module: 'junit'
+        exclude group: 'org.hamcrest', module: 'hamcrest-core'
+    }
+    implementation 'net.lingala.zip4j:zip4j:2.11.5'
+}

@@ -2,3 +2,10 @@
 /bin
 /libs
 
+# Gradle build outputs / IDE
+/build
+/.gradle
+/.idea
+*.iml
+local.properties
+
