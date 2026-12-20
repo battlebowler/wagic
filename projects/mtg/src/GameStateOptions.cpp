@@ -62,6 +62,10 @@ void GameStateOptions::Start()
 
     optionsList = NEW WGuiList("Misc");
     optionsList->Add(NEW WGuiHeader("Card Display Options"));
+#if !defined (PSP)
+    // Fill the whole display instead of the classic 480x272 letterbox. Applied on next launch.
+    optionsList->Add(NEW OptionInteger(Options::ADAPTIVE_ASPECT, "Scale UI to display (restart)"));
+#endif
     optionsList->Add(NEW OptionInteger(Options::SHOWBORDER, "Show Borders"));
     //black border
     optionsList->Add(NEW OptionInteger(Options::BLKBORDER, "All Black Borders"));

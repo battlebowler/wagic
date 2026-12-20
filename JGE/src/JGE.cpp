@@ -744,3 +744,30 @@ void JGE::sendJNICommand(string command)
 
 std::queue< pair< pair<LocalKeySym, JButton>, bool> > JGE::keyBuffer;
 std::multimap<LocalKeySym, JButton> JGE::keyBinds;
+
+// Real display size, set by the platform backend at window create/resize.
+// Defaults are harmless placeholders; GetVirtualWidth falls back to 480 if unset/invalid.
+int  JGE::mScreenWidth    = 480;
+int  JGE::mScreenHeight   = 272;
+bool JGE::mAdaptiveAspect = false;
+
+void JGE::SetScreenWidth(int w)  { mScreenWidth = w; }
+void JGE::SetScreenHeight(int h) { mScreenHeight = h; }
+int  JGE::GetScreenWidth()       { return mScreenWidth; }
+int  JGE::GetScreenHeight()      { return mScreenHeight; }
+
+void JGE::SetAdaptiveAspect(bool enabled) { mAdaptiveAspect = enabled; }
+bool JGE::GetAdaptiveAspect()             { return mAdaptiveAspect; }
+
+float JGE::GetVirtualWidthF()
+{
+    // Classic mode, or an unset/invalid display size, keeps the PSP-native 480.
+    if (!mAdaptiveAspect || mScreenWidth <= 0 || mScreenHeight <= 0)
+        return 480.0f;
+    return 272.0f * (float)mScreenWidth / (float)mScreenHeight;
+}
+
+int JGE::GetVirtualWidth()
+{
+    return (int)(GetVirtualWidthF() + 0.5f);
+}

@@ -168,6 +168,12 @@ class JGE
   int mLastLeftClickX;
   int mlastLeftClickY;
 
+  // Real display size (pixels) and the adaptive-aspect toggle. Together these drive the
+  // virtual coordinate width (see GetVirtualWidth / SCREEN_WIDTH in JTypes.h).
+  static int mScreenWidth;
+  static int mScreenHeight;
+  static bool mAdaptiveAspect;
+
   friend void Run();
 
  public:
@@ -192,6 +198,31 @@ class JGE
 
   void Pause();
   void Resume();
+
+  //////////////////////////////////////////////////////////////////////////
+  /// Real display size, in pixels. Set by the platform backend at window
+  /// create/resize. Used only for the GL viewport and input mapping.
+  //////////////////////////////////////////////////////////////////////////
+  static void SetScreenWidth(int width);
+  static void SetScreenHeight(int height);
+  static int  GetScreenWidth();
+  static int  GetScreenHeight();
+
+  //////////////////////////////////////////////////////////////////////////
+  /// Adaptive-aspect toggle. When false (default) the virtual space is the
+  /// classic 480x272 (letterboxed). When true the virtual width follows the
+  /// real display aspect so the UI fills the screen. Set once at startup from
+  /// the user option; takes effect on the next launch.
+  //////////////////////////////////////////////////////////////////////////
+  static void SetAdaptiveAspect(bool enabled);
+  static bool GetAdaptiveAspect();
+
+  //////////////////////////////////////////////////////////////////////////
+  /// Virtual coordinate width the whole UI is laid out in. 480 in classic
+  /// mode; 272 * realW/realH in adaptive mode. (Virtual height is always 272.)
+  //////////////////////////////////////////////////////////////////////////
+  static int   GetVirtualWidth();
+  static float GetVirtualWidthF();
 
   //////////////////////////////////////////////////////////////////////////
   /// Return argv.

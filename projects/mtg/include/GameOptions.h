@@ -33,7 +33,8 @@ public:
         //Global settings
         ACTIVE_PROFILE,
         LANG,
-        LAST_GLOBAL = LANG, //This must be the value above, to keep ordering.
+        ADAPTIVE_ASPECT, //Scale the UI to the display aspect (vs classic 480x272 letterbox).
+        LAST_GLOBAL = ADAPTIVE_ASPECT, //This must be the value above, to keep ordering.
         //Values /must/ match ordering in optionNames, or everything loads wrong.
         //Profile settings        
         ACTIVE_THEME,

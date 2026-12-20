@@ -168,6 +168,12 @@ public:
     {
         DebugTrace("OnResize Width " << width << " height " << height);
 
+        // Feed the real surface/window size to JGE so the virtual width tracks the display
+        // aspect in adaptive mode. ACTUAL_RATIO (= SCREEN_WIDTH/SCREEN_HEIGHT) is read just
+        // below, so this must come first. In classic mode SCREEN_WIDTH stays 480 (letterbox).
+        JGE::SetScreenWidth(width);
+        JGE::SetScreenHeight(height);
+
         if ((GLfloat)width / (GLfloat)height <= ACTUAL_RATIO)
         {
                 viewPort.x = 0;

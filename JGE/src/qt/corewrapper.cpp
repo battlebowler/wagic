@@ -306,6 +306,12 @@ void WagicCore::paintGL()
 
 void WagicCore::resizeGL(int width, int height)
 {
+    // Feed the real widget size to JGE so the virtual width tracks the window aspect in
+    // adaptive mode (ACTUAL_RATIO = SCREEN_WIDTH/SCREEN_HEIGHT, read just below). In classic
+    // mode SCREEN_WIDTH stays 480, so the letterbox behaviour is unchanged.
+    JGE::SetScreenWidth(width);
+    JGE::SetScreenHeight(height);
+
     if ((GLfloat)width / (GLfloat)height <= ACTUAL_RATIO)
     {
       m_viewPort.setLeft(0);

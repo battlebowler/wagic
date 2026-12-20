@@ -48,6 +48,8 @@ import android.view.View.OnKeyListener;
 
 import android.view.WindowManager;
 
+import android.os.Build;
+
 import android.widget.FrameLayout;
 
 import android.widget.FrameLayout.LayoutParams;
@@ -1149,6 +1151,14 @@ public class SDLActivity extends Activity implements OnKeyListener {
 
 		// Enable immersive mode
 		enterImmersiveMode();
+
+		// Render edge-to-edge into the display cutout (notch/camera) area so the surface spans
+		// the full physical display. The adaptive-aspect UI option then fills it; classic mode
+		// still centres its 480x272 content, so this is harmless when the option is off.
+		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+			getWindow().getAttributes().layoutInDisplayCutoutMode =
+					WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+		}
 
 		getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
 

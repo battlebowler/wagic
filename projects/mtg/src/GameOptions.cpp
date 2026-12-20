@@ -11,6 +11,7 @@ const string Options::optionNames[] = {
 //Global options
   "Profile",
   "Lang",
+  "AdaptiveAspect",
 //Options set on a per-profile basis
   "Theme",
   "Mode",

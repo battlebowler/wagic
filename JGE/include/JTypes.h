@@ -69,9 +69,14 @@ enum {
 #define SAFE_DELETE_ARRAY(x)	if (x) { delete [] x; x = NULL; }
 
 
-#define SCREEN_WIDTH 			480
+// Virtual coordinate space. Height is fixed at the PSP-native 272; width is 480 in classic
+// mode and 272*realAspect in adaptive mode (the "Scale UI to display" option). SCREEN_WIDTH[_F]
+// are macros so they lazy-evaluate at each use site, where class JGE is already in scope
+// (JGE.h includes this header). In classic mode GetVirtualWidth() returns 480, so every target
+// is unchanged unless adaptive mode is explicitly enabled.
+#define SCREEN_WIDTH 			(JGE::GetVirtualWidth())
 #define SCREEN_HEIGHT 			272
-#define SCREEN_WIDTH_F 			480.0f
+#define SCREEN_WIDTH_F 			(JGE::GetVirtualWidthF())
 #define SCREEN_HEIGHT_F			272.0f
 
 

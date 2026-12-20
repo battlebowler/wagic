@@ -155,6 +155,15 @@ void GameApp::Create()
     LOG("options.reloadProfile()");
     options.reloadProfile();
 
+    // Apply the adaptive-aspect display option before the first OnResize (which the SDL/Qt
+    // backends run after Create()). Default off everywhere -> classic 480x272 letterbox, so no
+    // target changes unless the user opts in. Forced off on PSP (fixed hardware resolution).
+#if defined (PSP)
+    JGE::SetAdaptiveAspect(false);
+#else
+    JGE::SetAdaptiveAspect(options[Options::ADAPTIVE_ASPECT].number != 0);
+#endif
+
 
     //Setup Cache before calling any gfx/sfx functions
     WResourceManager::Instance()->ResetCacheLimits();
