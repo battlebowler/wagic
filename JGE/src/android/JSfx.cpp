@@ -286,7 +286,16 @@ JSample *JSoundSystem::LoadSample(const char *fileName)
     {
         string fullpath = JFileSystem::GetInstance()->GetResourceFile(fileName);
         int fd = open(fullpath.c_str(), O_RDONLY);
-        FILE* file = fdopen(fd, "r");
+        FILE* file = (fd >= 0) ? fdopen(fd, "r") : NULL;
+        if (!file)
+        {
+            // Missing/unreadable sound file: fail gracefully. fseek(NULL,...) below would
+            // otherwise trip Android's FORTIFY check and abort the whole process (SIGABRT).
+            if (fd >= 0) close(fd);
+            delete sample;
+            mCurrentSample = NULL;
+            return NULL;
+        }
         off_t start = 0;
         off_t length;
         fseek(file, 0, SEEK_END);
