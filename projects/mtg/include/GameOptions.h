@@ -55,6 +55,7 @@ public:
         CLOSEDHAND,
         HANDDIRECTION,
         MANADISPLAY,
+        TROPHYART,
         REVERSETRIGGERS,
         DISABLECARDS,
         MAX_GRADE,
@@ -228,6 +229,25 @@ public:
 private:
     OptionHandDirection();
     static OptionHandDirection mDef;
+};
+
+class OptionTrophyArt : public EnumDefinition
+{
+public:
+    enum
+    {
+        LIGHT = 0,
+        DARK = 1
+    };
+
+    static EnumDefinition * getInstance()
+    {
+        return &mDef;
+    }
+
+private:
+    OptionTrophyArt();
+    static OptionTrophyArt mDef;
 };
 
 class OptionManaDisplay : public EnumDefinition

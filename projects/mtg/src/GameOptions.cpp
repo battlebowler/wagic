@@ -31,6 +31,7 @@ const string Options::optionNames[] = {
   "closed_hand",
   "hand_direction",
   "mana_display",
+  "trophy_art",
   "reverse_triggers",
   "disable_cards",
   "maxGrade",
@@ -1018,6 +1019,13 @@ OptionHandDirection::OptionHandDirection()
 {
     mDef.values.push_back(EnumDefinition::assoc(VERTICAL, "vertical"));
     mDef.values.push_back(EnumDefinition::assoc(HORIZONTAL, "horizontal"));
+}
+;
+OptionTrophyArt OptionTrophyArt::mDef;
+OptionTrophyArt::OptionTrophyArt()
+{
+    mDef.values.push_back(EnumDefinition::assoc(LIGHT, "light"));
+    mDef.values.push_back(EnumDefinition::assoc(DARK, "dark"));
 }
 ;
 OptionManaDisplay OptionManaDisplay::mDef;

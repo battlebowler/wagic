@@ -84,6 +84,8 @@ void GameStateOptions::Start()
     optionsList->Add(wMisc);
     //show large images
     optionsList->Add(NEW OptionInteger(Options::GDVLARGEIMAGE, "Show Large Images in Grid Deck View"));
+    //trophy art variant (Light/Dark) for the Trophy Room set images
+    optionsList->Add(NEW WDecoEnum(NEW OptionInteger(Options::TROPHYART, "Trophy art", 1, 1, 0), OptionTrophyArt::getInstance()));
     //prefetch
     if(WResourceManager::Instance()->IsThreaded())
         optionsList->Add(NEW OptionInteger(Options::CARDPREFETCHING, "Enable Prefetching"));

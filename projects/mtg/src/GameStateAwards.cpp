@@ -9,6 +9,7 @@
 #include "MTGDeck.h"
 #include "Translate.h"
 #include "OptionItem.h"
+#include "GameOptions.h"
 #include "DeckDataWrapper.h"
 #include "Credits.h"
 #include "WResourceManager.h"
@@ -586,7 +587,22 @@ void GameStateAwards::renderAchievements()
         // Trophy image, below the text (dimmed with an overlay if not earned yet).
         if (mAchvFocus < (int) mAchvImage.size() && !mAchvImage[mAchvFocus].empty())
         {
-            JQuadPtr tq = WResourceManager::Instance()->RetrieveTempQuad(mAchvImage[mAchvFocus], TEXTURE_SUB_EXACT);
+            const string& imgName = mAchvImage[mAchvFocus];
+            JQuadPtr tq;
+            // Per-set trophies honor the "Trophy art" Light/Dark option: try the chosen variant
+            // subfolder first, then fall back to the base name (theme base folder, then core
+            // graphics). Other achievement images (eviltwin, commander, ...) are used as-is.
+            if (imgName.compare(0, 16, "trophy_unlocked_") == 0)
+            {
+                const char* variant =
+                    (options[Options::TROPHYART].number == OptionTrophyArt::DARK) ? "trophy_dark/" : "trophy_light/";
+                tq = WResourceManager::Instance()->RetrieveTempQuad(variant + imgName, TEXTURE_SUB_EXACT);
+                if (!tq.get() || tq->mWidth <= 0 || tq->mHeight <= 0)
+                    tq = WResourceManager::Instance()->RetrieveTempQuad(imgName, TEXTURE_SUB_EXACT);
+            }
+            else
+                tq = WResourceManager::Instance()->RetrieveTempQuad(imgName, TEXTURE_SUB_EXACT);
+
             if (tq.get() && tq->mWidth > 0 && tq->mHeight > 0)
             {
                 float availH = (bottom - 4.0f) - y;
