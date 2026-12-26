@@ -456,6 +456,13 @@ bool GuiGameZone::CheckUserInput(JButton key)
             if (cd->tapAt(static_cast<float>(cx), static_cast<float>(cy)))
             {
                 g->getInput()->LeftClickedProcessed();
+                // When choosing a target from this open zone (a library search like Evolving
+                // Wilds, tutors, etc.), the same tap that highlights the card also confirms it
+                // as the target. Without this, tapAt only previews and no selection ever happens
+                // on touch. Mirrors a keyboard OK, which routes through cd->CheckUserInput and
+                // toggles the target (toggleTarget itself rejects anything that can't be chosen).
+                if (g->getCurrentTargetChooser())
+                    cd->CheckUserInput(JGE_BTN_OK);
                 return true;
             }
             // Any other tap (another zone's icon, a battlefield card, or empty space): DON'T consume
