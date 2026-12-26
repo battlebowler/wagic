@@ -92,6 +92,15 @@ public:
     // Fills the handle's screen rect; always available so the tap dispatcher can hit-test it.
     void getHandleRect(float& x, float& y, float& w, float& h) const;
 
+    // Overflow panning: a very full hand (stacked draw spells) runs off the LEFT edge. mScrollX
+    // shifts the whole open row right to reveal those hidden-left cards; mMaxScroll is how far it
+    // can go (0 when the hand fits). Both are recomputed in Repos(). DragScroll() nudges mScrollX
+    // when the dragging finger reaches a screen edge (left edge reveals, right edge returns) and
+    // returns true while the finger is over the hand row so the caller knows the drag was a pan.
+    float mScrollX;
+    float mMaxScroll;
+    bool DragScroll(float fingerX, float fingerY);
+
     HandLimitor* limitor;
 };
 

@@ -69,8 +69,16 @@ void DuelLayers::CheckUserInput(int isAI)
             // hand does -- instead of hovering the battlefield behind it.
             if (observer->OpenedDisplay)
                 observer->OpenedDisplay->hoverAt((float)dragX, (float)dragY);
-            else if (mCardSelector)
-                mCardSelector->HoverAt((float)dragX, (float)dragY);
+            else
+            {
+                // Overflow pan: when the open hand is too full to fit, a drag reaching the left/
+                // right screen edge scrolls it to reveal the off-screen cards. Runs before HoverAt
+                // so the highlight tracks whatever card the scroll brings under the finger.
+                if (hand)
+                    hand->DragScroll((float)dragX, (float)dragY);
+                if (mCardSelector)
+                    mCardSelector->HoverAt((float)dragX, (float)dragY);
+            }
             while (jge->ReadButton()) {}
             jge->LeftClickedProcessed();
             return;

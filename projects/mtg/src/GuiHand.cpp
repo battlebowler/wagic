@@ -94,7 +94,7 @@ void GuiHandOpponent::Render()
 }
 
 GuiHandSelf::GuiHandSelf(GameObserver* observer, MTGHand* hand) :
-    GuiHand(observer, hand), state(Closed), mHidden(false), mRowCenterY(SCREEN_HEIGHT_F - 34.0f), backpos(ClosedX, SCREEN_HEIGHT - 250, 1.0, 0, 255)
+    GuiHand(observer, hand), state(Closed), mHidden(false), mRowCenterY(SCREEN_HEIGHT_F - 34.0f), mScrollX(0.0f), mMaxScroll(0.0f), backpos(ClosedX, SCREEN_HEIGHT - 250, 1.0, 0, 255)
 {
     limitor = NEW HandLimitor(this);
     if (OptionHandDirection::HORIZONTAL == options[Options::HANDDIRECTION].number)
@@ -221,6 +221,30 @@ void GuiHandSelf::Repos()
             }
         }
     }
+
+    // --- Overflow panning (unified) -----------------------------------------------------------
+    // Whichever branch above positioned the cards, a very full HORIZONTAL hand runs off the LEFT
+    // edge. Scan the just-laid-out cards for the leftmost one and allow the whole row to shift
+    // right (mScrollX) to reveal those hidden-left cards. mMaxScroll is how far it can shift -- 0
+    // (panning disabled) unless the hand is actually shown and overflowing. Driven by DragScroll.
+    mMaxScroll = 0.0f;
+    bool shown = (Open == state) || (OptionClosedHand::VISIBLE == options[Options::CLOSEDHAND].number);
+    if (!mHidden && shown && cards.size() &&
+        OptionHandDirection::HORIZONTAL == options[Options::HANDDIRECTION].number)
+    {
+        float xMin = SCREEN_WIDTH_F;
+        for (vector<CardView*>::iterator it = cards.begin(); it != cards.end(); ++it)
+            if ((*it)->x < xMin) xMin = (*it)->x;
+
+        const float kHandPanLeftTarget = 30.0f; // leftmost card's center when fully panned in
+        if (xMin < kHandPanLeftTarget) mMaxScroll = kHandPanLeftTarget - xMin;
+
+        if (mScrollX < 0.0f) mScrollX = 0.0f;
+        if (mScrollX > mMaxScroll) mScrollX = mMaxScroll;
+        if (mScrollX != 0.0f)
+            for (vector<CardView*>::iterator it = cards.begin(); it != cards.end(); ++it)
+                (*it)->x += mScrollX;
+    }
 }
 
 void GuiHandSelf::getHandleRect(float& x, float& y, float& w, float& h) const
@@ -255,7 +279,42 @@ void GuiHandSelf::getHandleRect(float& x, float& y, float& w, float& h) const
 void GuiHandSelf::ToggleHidden()
 {
     mHidden = !mHidden;
+    mScrollX = 0.0f; // bringing the hand back always starts at the default (right-anchored) view
     Repos(); // park cards off-screen (hidden) or lay them back out (shown)
+}
+
+bool GuiHandSelf::DragScroll(float fingerX, float fingerY)
+{
+    // mMaxScroll is nonzero only when the hand is actually shown horizontally AND overflows the
+    // screen (computed in Repos), so this single check covers state, visibility, direction and
+    // overflow at once.
+    if (mHidden || mMaxScroll <= 0.0f)
+        return false;
+
+    // The finger must be roughly over the hand row (the same band the handle tracks) -- a drag up
+    // on the battlefield shouldn't scroll the hand.
+    const float kBand = CardGui::Height * 0.75f;
+    if (fingerY < mRowCenterY - kBand || fingerY > mRowCenterY + kBand)
+        return false;
+
+    // Edge-zone scroll, mirroring the graveyard stack's "browse to the edge and it keeps going":
+    // finger at the LEFT edge pans the row right to reveal the hidden-left cards; finger at the
+    // RIGHT edge pans back toward the default (right-anchored) view.
+    const float kEdge = SCREEN_WIDTH_F * 0.16f; // width of each edge zone
+    const float kStep = 9.0f;                   // pan speed, virtual units per frame
+    float before = mScrollX;
+    if (fingerX < kEdge)
+        mScrollX += kStep;
+    else if (fingerX > SCREEN_WIDTH_F - kEdge)
+        mScrollX -= kStep;
+    else
+        return true; // over the hand but not at an edge: consume the drag, don't scroll
+
+    if (mScrollX < 0.0f) mScrollX = 0.0f;
+    if (mScrollX > mMaxScroll) mScrollX = mMaxScroll;
+    if (mScrollX != before)
+        Repos();
+    return true;
 }
 
 bool GuiHandSelf::CheckUserInput(JButton key)
@@ -264,6 +323,7 @@ bool GuiHandSelf::CheckUserInput(JButton key)
     if (trigger == key)
     {
         state = (Open == state ? Closed : Open);
+        mScrollX = 0.0f; // each open/close starts from the default (right-anchored) view
         if (Open == state)
             observer->getCardSelector()->Push();
         observer->getCardSelector()->Limit(Open == state ? limitor : NULL, CardView::handZone);
@@ -412,6 +472,7 @@ int GuiHandSelf::receiveEventPlus(WEvent* e)
             card->t = 6 * M_PI;
             cards.push_back(card);
             observer->getCardSelector()->Add(card);
+            mScrollX = 0.0f; // a freshly drawn card joins at the right; snap back so it's visible
             Repos();
             return 1;
         }
