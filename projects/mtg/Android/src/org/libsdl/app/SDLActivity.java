@@ -603,6 +603,17 @@ public class SDLActivity extends Activity implements OnKeyListener {
         final SharedPreferences.Editor prefsEditor = settings.edit();
         boolean hasRemovableMediaMounted = getRemovableMediaStorageState();
 
+        // Headless test build (.eoe): never prompt for a storage location. The TestSuite must boot
+        // with zero UI interaction, so force internal memory and start the game straight away. The
+        // normal battlebowler build is unaffected (it still shows the chooser on first run).
+        if (getPackageName().endsWith(".eoe")) {
+            prefsEditor.putBoolean(kStoreDataOnRemovableSdCardPreference, false);
+            prefsEditor.commit();
+            initStorage();
+            mSingleton.initializeGame();
+            return;
+        }
+
         if (!settings.contains(kStoreDataOnRemovableSdCardPreference)) {
             if (hasRemovableMediaMounted) {
                 displayStorageOptions();
@@ -632,7 +643,14 @@ public class SDLActivity extends Activity implements OnKeyListener {
 
     private void initStorage() {
         try {
-            File externalFilesDir = Environment.getExternalStorageDirectory();
+            // Headless test build (.eoe): use the app's scoped external-files dir
+            // (/storage/emulated/0/Android/data/<pkg>/files) instead of the legacy external-storage
+            // root (/storage/emulated/0). The legacy root is blocked by scoped storage on API 29+
+            // (reads/writes fail with ENOENT), whereas the scoped dir is always readable/writable and
+            // is where the harness stages the core + set via adb. The normal build is unchanged.
+            File externalFilesDir = getPackageName().endsWith(".eoe")
+                    ? getExternalFilesDir(null)
+                    : Environment.getExternalStorageDirectory();
             if (externalFilesDir != null) internalPath = externalFilesDir.getAbsolutePath() + "/Wagic";
 
             if (Environment.MEDIA_MOUNTED.equals(Environment.getExternalStorageState())) {
@@ -651,9 +669,44 @@ public class SDLActivity extends Activity implements OnKeyListener {
                 }
             }
             updateStorageLocations();
+            injectBundledExtras();
         } catch (Exception ioex) {
             Log.e(TAG, "An error occurred in setting up the storage locations.");
         }
+    }
+
+    // Test-build only: lay down the bundled set + starter deck so the ".eoe" sideload build is
+    // self-contained (install + one-tap "Download Core" = playable, no manual file transfer).
+    // Gated to the .eoe package so the normal install is never touched; the bundled assets only
+    // exist in the eoetest APK (src/eoetest/assets) anyway.
+    private void injectBundledExtras() {
+        if (!getPackageName().endsWith(".eoe")) return;
+        try {
+            // EOE set -> Res/sets/EOE/_cards.dat. Overwrite every launch: the bundled set is the
+            // source of truth for the test build, so a rebuilt APK always ships the latest cards.
+            copyAssetTo("eoe/_cards.dat", new File(systemFolder, "sets/EOE/_cards.dat"), true);
+            // Test deck -> User/player/deck1.txt (the Default profile's deck dir). Don't clobber
+            // once present, so edits made in-app survive relaunches.
+            copyAssetTo("eoe/deck1.txt", new File(userFolder, "player/deck1.txt"), false);
+            // Spacecraft/Station validation deck -> deck2.txt (additive; leaves deck1 untouched).
+            copyAssetTo("eoe/deck2.txt", new File(userFolder, "player/deck2.txt"), false);
+        } catch (Exception e) {
+            Log.e(TAG, "injectBundledExtras failed: " + e.getMessage());
+        }
+    }
+
+    private void copyAssetTo(String assetPath, File dest, boolean overwrite) throws Exception {
+        if (dest.exists() && !overwrite) return;
+        File parent = dest.getParentFile();
+        if (parent != null && !parent.exists()) parent.mkdirs();
+        java.io.InputStream in = getAssets().open(assetPath);
+        FileOutputStream out = new FileOutputStream(dest);
+        byte[] buf = new byte[8192];
+        int n;
+        while ((n = in.read(buf)) != -1) out.write(buf, 0, n);
+        out.flush();
+        out.close();
+        in.close();
     }
 
     private void savePathPreference(int selectedOption) {

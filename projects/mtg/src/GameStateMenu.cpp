@@ -6,6 +6,9 @@
 #include "PrecompiledHeader.h"
 
 #include <math.h>
+#ifdef ANDROID
+#include <android/log.h>
+#endif
 
 #include "GameStateMenu.h"
 #include "DeckManager.h"
@@ -108,6 +111,12 @@ void GameStateMenu::Create()
     }
 
     currentState = MENU_STATE_MAJOR_LOADING_CARDS;
+#ifdef TESTSUITE
+    // Headless set-validation: the first-run language picker blocks before card loading even starts,
+    // so the autorun hook (at load-complete) would never fire. Force English for the autorun build.
+    if (options[Options::LANG].str.size() == 0 && JFileSystem::GetInstance()->FileExists("test/autorun.flag"))
+        options[Options::LANG].str = "en";
+#endif
     bool langChosen = false;
     string lang = options[Options::LANG].str;
     if (lang.size())
@@ -648,6 +657,27 @@ void GameStateMenu::Update(float dt)
                 WResourceManager::Instance()->Release(splashTex);
                 splashTex = NULL;
 
+#ifdef TESTSUITE
+                // Headless set-validation autorun: now that primitives + every set are loaded into
+                // MTGCollection(), if test/autorun.flag is present boot the TestSuite runner exactly
+                // like the "Test Suite" submenu item does (both players = TestSuite AI). It plays every
+                // case in test/_tests.txt, writes test/results.html, then we read it back over adb.
+                if (JFileSystem::GetInstance()->FileExists("test/autorun.flag") && Rules::getRulesByFilename("testsuite.txt"))
+                {
+#ifdef ANDROID
+                    __android_log_print(ANDROID_LOG_ERROR, "WagicEOE",
+                        "autorun: collection loaded (MTGCards=%d), launching TestSuite duel",
+                        (int)MTGCollection()->collection.size());
+#endif
+                    mParent->rules = Rules::getRulesByFilename("testsuite.txt");
+                    hasChosenGameType = true;
+                    mParent->gameType = GAME_TYPE_CLASSIC;
+                    mParent->players[0] = PLAYER_TYPE_TESTSUITE;
+                    mParent->players[1] = PLAYER_TYPE_TESTSUITE;
+                    currentState = MENU_STATE_MAJOR_DUEL | MENU_STATE_MINOR_SUBMENU_CLOSING;
+                }
+                else
+#endif
                 //check for deleted collection / first-timer
                 if (JFileSystem::GetInstance()->FileExists(options.profileFile(PLAYER_COLLECTION)))
                 {

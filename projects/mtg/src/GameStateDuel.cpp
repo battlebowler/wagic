@@ -1275,6 +1275,17 @@ void GameStateDuel::Update(float dt)
 
 void GameStateDuel::Render()
 {
+#ifdef TESTSUITE
+    // Headless TestSuite run: skip ALL duel rendering. The suite advances purely through Update();
+    // drawing the injected board state is pointless with no viewer and actually crashes (e.g.
+    // GuiGameZone::Render null-derefs the generic card-thumbnail quad when running without the full
+    // texture set). Just clear the screen so nothing stale is shown, then bail.
+    if (mParent->players[1] == PLAYER_TYPE_TESTSUITE)
+    {
+        JRenderer::GetInstance()->ClearScreen(ARGB(0, 0, 0, 0));
+        return;
+    }
+#endif
     WFont * mFont = WResourceManager::Instance()->GetWFont(Fonts::MAIN_FONT);
     JRenderer * r = JRenderer::GetInstance();
     r->ClearScreen(ARGB(0,0,0,0));

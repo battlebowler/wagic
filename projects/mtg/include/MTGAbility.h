@@ -138,7 +138,7 @@ public:
     MTGAbility(const MTGAbility& copyFromMe);
     virtual int testDestroy();
     virtual ~MTGAbility();
-    ManaCost * getCost() {return mCost;};
+    virtual ManaCost * getCost() {return mCost;};
     void setCost(ManaCost * cost, bool forceDelete = 0);
 
     virtual void Render()
@@ -293,9 +293,16 @@ public:
     string usesBeforeSideEffects;
     int uses;
     string castRestriction;
+    // Conditional activated-ability cost reduction. reduceStr is "{mana}|<countexpr>";
+    // empty means no reduction (the overwhelming majority of abilities). reduceBaseline
+    // stores the ability's original mana (per color) so getCost() can re-derive the
+    // reduced cost idempotently without disturbing extra costs (tap/sacrifice) state.
+    string reduceStr;
+    vector<int> reduceBaseline;
 
     ActivatedAbility(GameObserver* observer, int id, MTGCardInstance* card, ManaCost* _cost = NULL, int _restrictions = NO_RESTRICTION, string limit = "", MTGAbility* sideEffect = NULL, string usesBeforeSideEffects = "",string castRestriction = "");
     virtual ~ActivatedAbility();
+    void setCostReduction(const string& s);
 
     virtual void Update(float dt)
     {
@@ -305,6 +312,7 @@ public:
         }
         MTGAbility::Update(dt);
     }
+    virtual ManaCost * getCost();
     virtual int reactToClick(MTGCardInstance * card);
     virtual int isReactingToClick(MTGCardInstance * card, ManaCost * mana = NULL);
     virtual int reactToTargetClick(Targetable * object);
@@ -451,6 +459,7 @@ public:
     GenericTriggeredAbility(GameObserver* observer, int id, MTGCardInstance * _source,  TriggeredAbility * _t, MTGAbility * a,MTGAbility * dc = NULL, Targetable * _target = NULL);
     virtual int trigger();
     virtual int triggerOnEvent(WEvent * e);
+    virtual int receiveEvent(WEvent * e);
     virtual int resolve();
     virtual int testDestroy();
 

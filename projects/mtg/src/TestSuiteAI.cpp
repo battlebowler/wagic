@@ -11,6 +11,9 @@
 #ifdef QT_CONFIG
 #include <QThread>
 #endif
+#ifdef ANDROID
+#include <android/log.h>
+#endif
 
 using std::string;
 
@@ -20,7 +23,9 @@ using std::string;
 // SLOW_TEST defines the speed of the very first test. It is intentionally slow so that when you debug one specific test, you get to see what happens on the screen
 // FAST_TEST is for other tests, any value below 3 is known to have bad side effects.
 // Higher values == slower. Lower values == faster
-#define SLOW_TEST 40
+// SLOW_TEST was 40 so a human could watch the first test on-screen. This headless harness has no
+// viewer, so pace the first test at the proven FAST_TEST speed too (values <3 misbehave per upstream).
+#define SLOW_TEST 6
 #define FAST_TEST 6
 
 // NULL is sent in place of a MTGDeck since there is no way to create a MTGDeck without a proper deck file.
@@ -42,10 +47,25 @@ TestSuiteAI::TestSuiteAI(TestSuiteGame *tsGame, int playerId) :
 MTGCardInstance * TestSuiteAI::getCard(string action)
 {
     int mtgid = Rules::getMTGId(action);
+#ifdef ANDROID
+    MTGCardInstance * byId = mtgid ? Rules::getCardByMTGId(observer, mtgid) : NULL;
+    __android_log_print(ANDROID_LOG_ERROR, "WagicEOE",
+        "getCard('%s') mtgid=%d byId=%s", action.c_str(), mtgid, byId ? byId->name.c_str() : "NULL");
+#endif
     if (mtgid) return Rules::getCardByMTGId(observer, mtgid);
 
     //This mostly handles tokens
     std::transform(action.begin(), action.end(), action.begin(), ::tolower);
+#ifdef ANDROID
+    for (int pi = 0; pi < 2; pi++)
+    {
+        Player * pp = observer->players[pi];
+        __android_log_print(ANDROID_LOG_ERROR, "WagicEOE",
+            "  zones p%d: lib=%d hand=%d inplay=%d grave=%d",
+            pi, pp->game->library->nb_cards, pp->game->hand->nb_cards,
+            pp->game->inPlay->nb_cards, pp->game->graveyard->nb_cards);
+    }
+#endif
     for (int i = 0; i < 2; i++)
     {
         Player * p = observer->players[i];
@@ -56,6 +76,12 @@ MTGCardInstance * TestSuiteAI::getCard(string action)
             for (int k = 0; k < zone->nb_cards; k++)
             {
                 MTGCardInstance * card = zone->cards[k];
+#ifdef ANDROID
+                __android_log_print(ANDROID_LOG_ERROR, "WagicEOE",
+                    "  nameloop p%d zone%d[%d/%d] card='%s' lc='%s' vs act='%s'",
+                    i, j, k, zone->nb_cards, card ? card->name.c_str() : "NULL",
+                    card ? card->getLCName().c_str() : "NULL", action.c_str());
+#endif
                 if (!card) return NULL;
                 string name = card->getLCName();
                 if (name.compare(action) == 0) return card;
@@ -119,6 +145,21 @@ int TestSuiteAI::Act(float)
     string action = suite->getNextAction();
 //    observer->mLayers->stackLayer()->Dump();
     DebugTrace("TESTSUITE command: " << action);
+#ifdef ANDROID
+    {
+        int ph = observer->getCurrentGamePhase();
+        MTGGameZone * ip = observer->players[0]->game->inPlay;
+        int cp = (ip->nb_cards > 0 && ip->cards[0]) ? ip->cards[0]->getPower() : -99;
+        int stk = observer->mLayers->stackLayer()->count();
+        int waiting = observer->isCardWaiting() ? 1 : 0;
+        int itrpt = (observer->mLayers->stackLayer()->askIfWishesToInterrupt == this) ? 1 : 0;
+        __android_log_print(ANDROID_LOG_ERROR, "WagicEOE",
+            "TS[%d] act='%s' phase=%d(%s) combatStep=%d stack=%d p0ip0pow=%d waiting=%d itrpt=%d",
+            suite->currentAction, action.c_str(), ph,
+            (ph >= 0 && ph < NB_MTG_PHASES) ? Constants::MTGPhaseNames[ph].c_str() : "?",
+            (int)observer->combatStep, stk, cp, waiting, itrpt);
+    }
+#endif
 
     if (observer->mLayers->stackLayer()->askIfWishesToInterrupt == this)
     {
@@ -249,6 +290,14 @@ int TestSuiteAI::Act(float)
             card->currentZone->needShuffle = true; //mimic library shuffle
             observer->cardClick(card, card);
             observer->forceShuffleLibraries(); //mimic library shuffle
+#ifdef ANDROID
+            __android_log_print(ANDROID_LOG_ERROR, "WagicEOE",
+                "TS click card='%s' id=%d zone=%s attacker=%d power=%d/%d counters=%d",
+                card->name.c_str(), card->getId(),
+                card->currentZone ? card->currentZone->getName() : "?",
+                card->attacker, card->getPower(), card->getToughness(),
+                card->counters ? card->counters->mCount : -1);
+#endif
             return 1;
         }
     }
@@ -873,6 +922,12 @@ void TestSuiteGame::initGame()
             for (size_t k = 0; k < loadedPlayerZones[j]->cards.size(); k++)
             {
                 MTGCardInstance * card = Rules::getCardByMTGId(observer, loadedPlayerZones[j]->cards[k]->getId());
+#ifdef ANDROID
+                __android_log_print(ANDROID_LOG_ERROR, "WagicEOE",
+                    "initGame inject p%d zone%d[%zu] loadedId=%d -> card=%s",
+                    i, j, k, loadedPlayerZones[j]->cards[k]->getId(),
+                    card ? card->name.c_str() : "NULL(not in lib)");
+#endif
                 if (card && zone != p->game->library)
                 {
                     if (zone == p->game->inPlay)

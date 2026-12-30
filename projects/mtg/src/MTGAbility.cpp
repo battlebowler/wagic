@@ -491,6 +491,15 @@ int AbilityFactory::parseCastRestrictions(MTGCardInstance * card, Player * playe
             if(!deadpermanent)
                 return 0;
         }
+        check = restriction[i].find("paidalternative");
+        if(check != string::npos)
+        {
+            // True only if this card was cast for its alternative cost (e.g. Warp). The flag
+            // persists on the permanent (MTGCardInstance::alternateCostPaid), so a later effect
+            // (e.g. Full Bore's "if that creature was cast for its warp cost") can query it.
+            if(card->alternateCostPaid[ManaCost::MANA_PAID_WITH_ALTERNATIVE] != 1)
+                return 0;
+        }
         check = restriction[i].find("deadcreart");
         if(check != string::npos)
         {
@@ -2612,6 +2621,28 @@ MTGAbility * AbilityFactory::parseMagicLine(string s, int id, Spell * spell, MTG
         if (doTap || cost)
         {
             string s1 = sWithoutTc.substr(delimiter + 2);
+            // Optional conditional cost reduction: reducecost({mana}|<countexpr>). Pulled out
+            // before the effect is parsed; the <countexpr> may itself contain parentheses
+            // (e.g. type(...)), so match the closing paren by balancing depth.
+            string reduceStr = "";
+            {
+                size_t rc = s1.find("reducecost(");
+                if (rc != string::npos)
+                {
+                    size_t open = rc + 10; // index of the '(' after "reducecost"
+                    int depth = 0; size_t j = open;
+                    for (; j < s1.size(); j++)
+                    {
+                        if (s1[j] == '(') depth++;
+                        else if (s1[j] == ')') { depth--; if (depth == 0) break; }
+                    }
+                    if (j < s1.size())
+                    {
+                        reduceStr = s1.substr(open + 1, j - open - 1);
+                        s1.erase(rc, j - rc + 1);
+                    }
+                }
+            }
             //grabbing the sideffect string and amount before parsing abilities.
             //side effect ei:dragond whelp.
             MTGAbility * sideEffect = NULL;
@@ -2673,9 +2704,13 @@ MTGAbility * AbilityFactory::parseMagicLine(string s, int id, Spell * spell, MTG
             if (tc)
             {
                 tc->belongsToAbility = sWithoutTc;
-                return NEW GenericTargetAbility(observer, newName,castRestriction,id, card, tc, a, cost, limit,sideEffect,usesBeforeSideEffect, restrictions, dest,tcString);
+                GenericTargetAbility * gta = NEW GenericTargetAbility(observer, newName,castRestriction,id, card, tc, a, cost, limit,sideEffect,usesBeforeSideEffect, restrictions, dest,tcString);
+                if (reduceStr.size()) gta->setCostReduction(reduceStr);
+                return gta;
             }
-            return NEW GenericActivatedAbility(observer, newName,castRestriction,id, card, a, cost, limit,sideEffect,usesBeforeSideEffect,restrictions, dest);
+            GenericActivatedAbility * gaa = NEW GenericActivatedAbility(observer, newName,castRestriction,id, card, a, cost, limit,sideEffect,usesBeforeSideEffect,restrictions, dest);
+            if (reduceStr.size()) gaa->setCostReduction(reduceStr);
+            return gaa;
         }
         SAFE_DELETE(cost);
     }
@@ -7267,6 +7302,60 @@ ActivatedAbility::ActivatedAbility(GameObserver* observer, int id, MTGCardInstan
     sa = NULL;
 }
 
+// Attach a conditional cost reduction of the form "{mana}|<countexpr>" and snapshot the
+// ability's printed mana so getCost() can rebuild the reduced cost idempotently.
+void ActivatedAbility::setCostReduction(const string& s)
+{
+    reduceStr = s;
+    reduceBaseline.clear();
+    ManaCost * mc = MTGAbility::getCost(); // mCost is private on the base; fetch via the getter
+    if (mc)
+    {
+        for (int i = 0; i <= Constants::NB_Colors; i++)
+            reduceBaseline.push_back(mc->getCost(i));
+    }
+}
+
+// Returns the ability's cost, applying any conditional reduction. The reduction only ever
+// touches the mana portion of mCost (via per-color add/remove and ManaCost::remove, which
+// leave extraCosts alone), so tap/sacrifice costs and their in-progress payment state are
+// preserved across the repeated getCost() calls a single activation makes. mCost is the
+// per-instance object (deep-cloned in MTGAbility's copy ctor), so mutating it here is safe.
+ManaCost * ActivatedAbility::getCost()
+{
+    ManaCost * mc = MTGAbility::getCost(); // mCost is private on the base; fetch via the getter
+    if (reduceStr.empty() || !mc)
+        return mc;
+    size_t bar = reduceStr.find('|');
+    if (bar == string::npos)
+        return mc;
+    if ((int)reduceBaseline.size() == Constants::NB_Colors + 1)
+    {
+        for (int i = 0; i <= Constants::NB_Colors; i++)
+        {
+            int cur = mc->getCost(i);
+            int base = reduceBaseline[i];
+            if (cur > base)
+                mc->remove(i, cur - base);
+            else if (base > cur)
+                mc->add(i, base - cur);
+        }
+    }
+    WParsedInt v(reduceStr.substr(bar + 1), NULL, source);
+    int n = v.getValue();
+    if (n > 0)
+    {
+        ManaCost * unit = ManaCost::parseManaCost(reduceStr.substr(0, bar), NULL, source);
+        if (unit)
+        {
+            for (int i = 0; i < n; i++)
+                mc->remove(unit);
+            SAFE_DELETE(unit);
+        }
+    }
+    return mc;
+}
+
 int ActivatedAbility::isReactingToClick(MTGCardInstance * card, ManaCost * mana)
 {        
     if(card->isPhased)
@@ -8200,6 +8289,40 @@ int GenericTriggeredAbility::triggerOnEvent(WEvent * e)
         return 1;
     }
     return 0;
+}
+
+// TRIGGERIZER (Starfield Vocalist / Panharmonicon): if a permanent entering the battlefield caused
+// this triggered ability (of a permanent you control) to fire, and you control a "triggerizer"
+// permanent, the ability triggers one additional time. We do the normal receiveEvent first (which
+// queues one target and puts the ability on the stack once), then — gated on the causing event
+// being a zone-change into a battlefield AND a triggerizer being present — queue a second target
+// and fire a second time. A pure no-op for every existing card (no triggerizer -> base behavior).
+int GenericTriggeredAbility::receiveEvent(WEvent * e)
+{
+    int r = TriggeredAbility::receiveEvent(e);
+    if (r == 1 && e)
+    {
+        WEventZoneChange * ze = dynamic_cast<WEventZoneChange*>(e);
+        if (ze && ze->to && source && source->controller() && game)
+        {
+            bool toBattlefield = false;
+            for (size_t pi = 0; pi < game->players.size(); pi++)
+                if (game->players[pi] && ze->to == game->players[pi]->game->battlefield) { toBattlefield = true; break; }
+            if (toBattlefield)
+            {
+                MTGGameZone * mybf = source->controller()->game->battlefield;
+                bool dub = false;
+                for (int j = 0; mybf && j < mybf->nb_cards; j++)
+                    if (mybf->cards[j] && mybf->cards[j]->has(Constants::TRIGGERIZER)) { dub = true; break; }
+                if (dub)
+                {
+                    targets.push(getTriggerTarget(e, ability));
+                    fireAbility();
+                }
+            }
+        }
+    }
+    return r;
 }
 
 Targetable * GenericTriggeredAbility::getTriggerTarget(WEvent * e, MTGAbility * a)

@@ -269,7 +269,9 @@ const char* Constants::MTGBasicAbilities[] = {
     "eqpasinst", // Can equip as instant
     "canloyaltyasinst", // Can activate loyalty abilities as instant (e.g. "The Wandering Emperor").
     "canplayenchantmentlibrarytop", // May play enchantments from top
-	"affinitytwoalldeadcreatures" // Costs {2} less to cast for each creature that died this turn
+	"affinitytwoalldeadcreatures", // Costs {2} less to cast for each creature that died this turn
+	"counterizer", // Loading Zone: doubles counters put on your creatures/Spacecraft/Planets
+	"triggerizer" // Starfield Vocalist / Panharmonicon: ETB-caused triggered abilities of your permanents trigger an additional time
 };
 
 map<string,int> Constants::MTGBasicAbilitiesMap;

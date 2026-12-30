@@ -386,5 +386,9 @@
 # Treasure Token
 #AUTO_DEFINE _TREASURE_ token(Treasure^Treasure Artifact^0/0) and!( transforms((,newability[{T}{S}:Add{W}],newability[{T}{S}:Add{U}],newability[{T}{S}:Add{B}],newability[{T}{S}:Add{R}],newability[{T}{S}:Add{G}])) forever )!
 
+# Lander Token (Edge of Eternities) - colorless artifact: {2},{T},Sac: search a basic land.
+# NOTE: real Landers fetch the land TAPPED; this v1 fetches untapped to avoid a nested and!(...)!
+#AUTO_DEFINE _LANDER_ token(Lander^Lander Artifact^0/0) and!( transforms((,newability[{2}{T}{S}:moveTo(myBattlefield) target(land[basic]|myLibrary)])) forever )!
+
 # Vehicle Token
 #AUTO_DEFINE _VEHICLE_ token(Vehicle^Artifact Vehicle^3/2) and!( transforms((,newability[{crew(other creature[power>=1]|myBattlefield)}:name(crew 1 [1 creature]) becomes(Artifact Creature) ueot restriction{type(other creature[-tapped;power>=1]|mybattlefield)~morethan~0,compare(crewtotalpower)~morethan~0}])) forever )!

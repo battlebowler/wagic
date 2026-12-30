@@ -365,7 +365,9 @@ public:
         CANLOYALTYASINST = 236,
         CANPLAYENCHANTMENTTOPLIBRARY = 237,//enchantment
         AFFINITYTWOALLDEADCREATURES = 238,
-        NB_BASIC_ABILITIES = 239,
+        COUNTERIZER = 239,//loading zone: doubles counters on your creatures/spacecraft/planets
+        TRIGGERIZER = 240,//starfield vocalist/panharmonicon: ETB-caused triggers of your permanents fire an extra time
+        NB_BASIC_ABILITIES = 241,
 
         RARITY_S = 'S',   //Special Rarity
         RARITY_M = 'M',   //Mythics

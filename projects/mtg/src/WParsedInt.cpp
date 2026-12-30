@@ -32,6 +32,8 @@ void WParsedInt::init(string s, Spell * spell, MTGCardInstance * card)
     bool fourtimes = false;
     bool fivetimes = false;
     bool other = false;//othertype:[subtype]
+    int atLeastThreshold = -1;//atleastN<expr> -> 1 if the parsed value >= N, else 0 (lets a count act as a 0/1 condition, e.g. conditional cost reduction)
+    int exactlyThreshold = -1;//exactlyN<expr> -> 1 if the parsed value == N, else 0 (e.g. "second spell each turn" = exactly1pstormcount)
 
     if (!target) target = card;
     int multiplier = 1;
@@ -139,6 +141,24 @@ void WParsedInt::init(string s, Spell * spell, MTGCardInstance * card)
         size_t otc = s.find("otherconvertedcost");
         s.erase(otc,otc + 5);
     }
+    //atleastN<expr>: strip the prefix now, evaluate <expr> normally, then threshold to 0/1 at the end.
+    if(s.find("atleast") == 0)
+    {
+        size_t numStart = 7;//length of "atleast"
+        size_t numEnd = numStart;
+        while(numEnd < s.size() && s[numEnd] >= '0' && s[numEnd] <= '9') numEnd++;
+        atLeastThreshold = atoi(s.substr(numStart, numEnd - numStart).c_str());
+        s.erase(0, numEnd);
+    }
+    //exactlyN<expr>: like atleastN but 1 only when the parsed value == N exactly (e.g. "second spell each turn" = exactly1pstormcount).
+    if(s.find("exactly") == 0)
+    {
+        size_t numStart = 7;//length of "exactly"
+        size_t numEnd = numStart;
+        while(numEnd < s.size() && s[numEnd] >= '0' && s[numEnd] <= '9') numEnd++;
+        exactlyThreshold = atoi(s.substr(numStart, numEnd - numStart).c_str());
+        s.erase(0, numEnd);
+    }
 
     if (s.find("plusend") != string::npos || s.find("minusend") != string::npos || s.find("math") != string::npos)
     {
@@ -238,6 +258,50 @@ void WParsedInt::init(string s, Spell * spell, MTGCardInstance * card)
     else if (s == "mutations" || s == "colors")
     {
         intValue = (s == "mutations")?target->mutation:target->countColors();
+    }
+    else if (s.find("distinctnames:") != string::npos)
+    {
+        // Count distinct card NAMES matching a TargetChooser filter (e.g. "differently
+        // named lands you control" -> distinctnames:land). Zone defaults to mybattlefield;
+        // a ":zone" suffix is turned into "|zone" like the type: path below.
+        size_t begins = s.find("distinctnames:");
+        string theType = s.substr(begins + 14);
+        size_t zoned = theType.find(":");
+        if (zoned == string::npos)
+            theType.append("|mybattlefield");
+        else
+            replace(theType.begin(), theType.end(), ':', '|');
+        TargetChooserFactory tf(card->getObserver());
+        TargetChooser * tc = tf.createTargetChooser(theType.c_str(), NULL);
+        tc->other = other;
+        vector<string> seen;
+        for (int i = 0; i < 2; i++)
+        {
+            Player * p = card->getObserver()->players[i];
+            MTGGameZone * zones[] = { p->game->inPlay, p->game->graveyard, p->game->hand, p->game->library, p->game->exile, p->game->commandzone, p->game->sideboard };
+            for (int k = 0; k < 7; k++)
+            {
+                MTGGameZone * zone = zones[k];
+                if (tc->targetsZone(zone, card))
+                {
+                    for (unsigned int w = 0; w < zone->cards.size(); ++w)
+                    {
+                        MTGCardInstance * cCard = zone->cards[w];
+                        if (cCard && tc->canTarget(cCard))
+                        {
+                            string nm = cCard->getName();
+                            bool found = false;
+                            for (unsigned int z = 0; z < seen.size(); z++)
+                                if (seen[z] == nm) { found = true; break; }
+                            if (!found)
+                                seen.push_back(nm);
+                        }
+                    }
+                }
+            }
+        }
+        intValue = (int)seen.size();
+        SAFE_DELETE(tc);
     }
     else if (s.find("type:") != string::npos)
     {
@@ -1247,6 +1311,10 @@ void WParsedInt::init(string s, Spell * spell, MTGCardInstance * card)
         //if we ended up with a value less than 0, then we return just 0
         intValue = 0;
     }
+    if (atLeastThreshold >= 0)//atleastN: collapse the count to a 0/1 condition
+        intValue = (intValue >= atLeastThreshold) ? 1 : 0;
+    if (exactlyThreshold >= 0)//exactlyN: collapse the count to a 0/1 condition (value == N)
+        intValue = (intValue == exactlyThreshold) ? 1 : 0;
 
     intValue *= multiplier;
 }
@@ -1676,6 +1744,12 @@ void WParsedInt::extendedParse(string s, Spell * spell, MTGCardInstance * card)
     else if (s == "kicked") //Return the number of times kicker has been paid
     {
         intValue = card->kicked;
+    }
+    else if (s == "deadpermanent") //1 if a permanent left the battlefield this turn (either player); for Void / conditional cost reduction without nested restriction{} braces
+    {
+        AbilityFactory abf(card->getObserver());
+        if(abf.parseCastRestrictions(card, card->controller(), "deadpermanent"))
+            intValue = 1;
     }
     else if(!intValue) //Found nothing, try parsing a atoi
     {

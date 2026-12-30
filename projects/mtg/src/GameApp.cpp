@@ -1,4 +1,7 @@
 #include "PrecompiledHeader.h"
+#ifdef ANDROID
+#include <android/log.h>
+#endif
 
 #include <JGE.h>
 #include <JLogger.h>
@@ -289,6 +292,12 @@ void GameApp::Create()
 
     mCurrentState = NULL;
     mNextState = mGameStates[GAME_STATE_MENU];
+
+    // Headless set-validation autorun hook lives in GameStateMenu (not here): the menu's
+    // MENU_STATE_MAJOR_LOADING_CARDS path must finish loading primitives + all sets into
+    // MTGCollection() first, otherwise getCardByName() finds nothing and every test board is
+    // empty. Booting straight into the duel from here skipped that load. See GameStateMenu.cpp
+    // (search "autorun.flag"). Compiled only in the eoetest build; see build.gradle WAGIC_TESTSUITE.
 
     //Set Audio volume
     JSoundSystem::GetInstance()->SetSfxVolume(options[Options::SFXVOLUME].number);

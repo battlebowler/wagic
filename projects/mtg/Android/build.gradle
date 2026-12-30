@@ -77,6 +77,24 @@ android {
     buildTypes {
         debug {
             debuggable true
+            // The eoetest build reuses the debug native variant (initWith debug + matchingFallbacks),
+            // so the headless TestSuite flag must live here to reach the packaged lib. Release is
+            // unaffected (its own native variant, no flag). See Android.mk WAGIC_TESTSUITE.
+            externalNativeBuild {
+                ndkBuild {
+                    arguments 'NDK_PROJECT_PATH=.', 'WAGIC_TESTSUITE=1'
+                }
+            }
+        }
+        // Parallel sideload build for testing (e.g. a new set) without touching the
+        // main install or its save data. Installs as net.wagic.app.battlebowler.eoe
+        // with its own /Android/data storage.
+        eoetest {
+            initWith debug
+            applicationIdSuffix ".eoe"
+            debuggable true
+            matchingFallbacks = ['debug']
+            // Native lib (with -DTESTSUITE) is inherited from the debug variant above.
         }
         release {
             minifyEnabled false

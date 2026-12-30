@@ -106,12 +106,29 @@ int Counters::addCounter(const char * _name, int _power, int _toughness, bool _n
     dynamic_cast<WEventCounters*>(e)->targetCard = this->target;
     if (e == g->replacementEffects->replace(e))
     {
+        // COUNTERIZER (Loading Zone / Doubling Season family): if a permanent with the
+        // "counterizer" ability is controlled by this card's controller, and this card is a
+        // creature, Spacecraft or Planet that controller controls, twice as many counters are
+        // put on it instead. Mirrors the TOKENIZER (Parallel Lives) battlefield scan. Gated by
+        // !duplicated (so the extra counters we add below don't recurse) -> a pure no-op when no
+        // counterizer is in play, so existing cards are unaffected. Stacks multiplicatively.
+        int extra = 0;
+        if (!duplicated && target && target->controller() && target->controller()->game &&
+            (target->isCreature() || target->hasSubtype("Spacecraft") || target->hasSubtype("Planet")))
+        {
+            int dubs = 0;
+            for (int j = 0; j < target->controller()->game->battlefield->nb_cards; j++)
+                if (target->controller()->game->battlefield->cards[j] &&
+                    target->controller()->game->battlefield->cards[j]->has(Constants::COUNTERIZER)) dubs++;
+            if (dubs > 0) extra = (1 << dubs) - 1; // 2^dubs total counters -> 'extra' additional
+        }
         for (int i = 0; i < mCount; i++)
         {
             if (counters[i]->sameAs(_name, _power, _toughness))
             {
                 counters[i]->added();
                 counters[i]->nb++;
+                for (int k = 0; k < extra; k++) { counters[i]->added(); counters[i]->nb++; }
                 if (!_noevent && !duplicated)
                 {
                     WEvent * j = NEW WEventCounters(this,_name,_power,_toughness,true,false,_source);
@@ -125,6 +142,7 @@ int Counters::addCounter(const char * _name, int _power, int _toughness, bool _n
         Counter * counter = NEW Counter(target, _name, _power, _toughness);
         counters.push_back(counter);
         counter->added();
+        for (int k = 0; k < extra; k++) { counter->added(); counter->nb++; }
         mCount++;
         if (!_noevent && !duplicated)
         {

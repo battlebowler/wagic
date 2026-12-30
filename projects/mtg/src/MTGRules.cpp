@@ -817,6 +817,11 @@ int MTGAlternativeCostRule::isReactingToClick(MTGCardInstance * card, ManaCost *
     if(!card->getManaCost()->getAlternative())
         return 0;
     ManaCost * alternateCost = card->getManaCost()->getAlternative();
+    // Warp: the warp (alternative) cost may be paid only from hand. After warping, the card sits
+    // in exile with canplayfromexile and is recast there for its NORMAL mana cost via
+    // MTGPutInPlayRule, never again for the cheaper warp cost.
+    if (alternateCost && alternateCost->alternativeName == "warp" && game->currentlyActing()->game->exile->hasCard(card))
+        return 0;
     if(alternateCost->extraCosts)
         for(unsigned int i = 0; i < alternateCost->extraCosts->costs.size();i++)
         {

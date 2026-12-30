@@ -1438,7 +1438,24 @@ void MTGInPlay::untapAll()
     {
         MTGCardInstance * card = cards[i];
         card->setUntapping();
-        if (!card->basicAbilities[(int)Constants::DOESNOTUNTAP] && !card->basicAbilities[(int)Constants::SHACKLER])
+        // Stun counter (EOE Mechanozoa / Cryogen Relic; general + repeatable): if the permanent has a
+        // stun counter, remove one instead of untapping it this untap step (MTG stun-counter rule).
+        Counter * stunCounter = NULL;
+        if (card->counters)
+        {
+            for (int sc = 0; sc < card->counters->mCount && !stunCounter; sc++)
+            {
+                Counter * ct = card->counters->counters[sc];
+                if (ct && ct->nb > 0 && (ct->name == "Stun" || ct->name == "stun"))
+                    stunCounter = ct;
+            }
+        }
+        if (stunCounter)
+        {
+            stunCounter->nb--;
+            card->resetUntapping();
+        }
+        else if (!card->basicAbilities[(int)Constants::DOESNOTUNTAP] && !card->basicAbilities[(int)Constants::SHACKLER])
         {
             if(card->exerted)
             {
