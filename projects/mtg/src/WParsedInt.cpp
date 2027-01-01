@@ -780,6 +780,10 @@ void WParsedInt::init(string s, Spell * spell, MTGCardInstance * card)
     {
         intValue = (s == "pdrewcount")?target->controller()->drawCounter:target->controller()->opponent()->drawCounter;
     }
+    else if (s == "pdiscardcount" || s == "odiscardcount")
+    {
+        intValue = (s == "pdiscardcount")?target->controller()->discardCount:target->controller()->opponent()->discardCount;
+    }
     else if (s == "epicactivated" || s == "hasstorecard")
     {
         intValue = (s == "epicactivated")?target->controller()->epic:(target->storedCard != 0);

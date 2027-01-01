@@ -41,21 +41,25 @@ const string kAlternateCostKeywords[] =
     "facedown",
     "suspended",
     "overload",
-    "bestow"
-}; 
-const int kAlternateCostIds[] = 
+    "bestow",
+    "othercost",
+    "mayhem"
+};
+const int kAlternateCostIds[] =
 {
     ManaCost::MANA_UNPAID,
     ManaCost::MANA_PAID,
     ManaCost::MANA_PAID_WITH_KICKER,
     ManaCost::MANA_PAID_WITH_ALTERNATIVE,
-    ManaCost::MANA_PAID_WITH_BUYBACK, 
+    ManaCost::MANA_PAID_WITH_BUYBACK,
     ManaCost::MANA_PAID_WITH_FLASHBACK,
     ManaCost::MANA_PAID_WITH_RETRACE,
     ManaCost::MANA_PAID_WITH_MORPH,
     ManaCost::MANA_PAID_WITH_SUSPEND,
     ManaCost::MANA_PAID_WITH_OVERLOAD,
-    ManaCost::MANA_PAID_WITH_BESTOW
+    ManaCost::MANA_PAID_WITH_BESTOW,
+    ManaCost::MANA_PAID_WITH_OTHERCOST,
+    ManaCost::MANA_PAID_WITH_MAYHEM
 };
 
 //Used for "dynamic ability" parsing

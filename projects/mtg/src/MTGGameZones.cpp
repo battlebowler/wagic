@@ -575,6 +575,8 @@ MTGCardInstance * MTGPlayerCards::putInZone(MTGCardInstance * card, MTGGameZone 
         == g->players[1]->game->hand))
     {
         card->discarded = true;
+        Player * discarder = (from == g->players[0]->game->hand) ? g->players[0] : g->players[1];
+        discarder->discardCount++;
     }
 
     //When a card is moved from inPlay to inPlay (controller change, for example), it is still the same object

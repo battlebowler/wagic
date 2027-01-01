@@ -42,6 +42,7 @@ public:
     int skippingTurn;
     int extraTurn;
     int drawCounter;
+    int discardCount;
     int energyCount;
     int experienceCount;
     int yidaroCount;

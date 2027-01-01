@@ -52,6 +52,7 @@ class CardDescriptor: public MTGCardInstance
   int hasFlashbackCost;
   int hasBackSide;
   int modified;
+  int differentNames;
   int toxicity;
   int hasPartner;
   int isPermanent;

@@ -755,6 +755,11 @@ TargetChooser * TargetChooserFactory::createTargetChooser(string s, MTGCardInsta
                         cd->unsecureSetModified(1);
                     }
                 }
+                //Different names: each chosen target must have a name distinct from already-chosen targets
+                else if (attribute.find("differentnames") != string::npos)
+                {
+                    cd->differentNames = 1;
+                }
                 //Has toxic
                 else if (attribute.find("hastoxic") != string::npos)
                 {
@@ -1885,8 +1890,19 @@ bool DescriptorTargetChooser::canTarget(Targetable * target,bool withoutProtecti
     if (!TargetZoneChooser::canTarget(target,withoutProtections)) return false;
     if (MTGCardInstance * _target = dynamic_cast<MTGCardInstance *>(target))
     {
-        if (cd->match(_target)) 
-        return true;
+        if (cd->match(_target))
+        {
+            if (cd->differentNames)
+            {
+                for (size_t i = 0; i < targets.size(); ++i)
+                {
+                    MTGCardInstance * chosen = dynamic_cast<MTGCardInstance *>(targets[i]);
+                    if (chosen && chosen != _target && chosen->name == _target->name)
+                        return false;
+                }
+            }
+            return true;
+        }
     }
     else if (Interruptible * action = dynamic_cast<Interruptible *>(target))
     {

@@ -33,6 +33,7 @@ CardDescriptor::CardDescriptor()
     hasPartner = 0;
     isPermanent = 0;
     modified = 0;
+    differentNames = 0;
     toxicity = 0;
     hasXCost = 0;
     compareName = "";

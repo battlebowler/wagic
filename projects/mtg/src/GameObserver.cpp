@@ -214,6 +214,7 @@ void GameObserver::nextGamePhase()
         currentPlayer->damageCount = 0;
         currentPlayer->nonCombatDamage = 0;
         currentPlayer->drawCounter = 0;
+        currentPlayer->discardCount = 0;
         currentPlayer->raidcount = 0;
         currentPlayer->cycledCount = 0;
         currentPlayer->dealsdamagebycombat = 0; //clear check for restriction
