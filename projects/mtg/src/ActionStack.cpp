@@ -524,6 +524,9 @@ bool Spell::FullfilledAlternateCost(const int &costType)
     case ManaCost::MANA_PAID_WITH_FLASHBACK:
         hasFullfilledAlternateCost = (payResult == ManaCost::MANA_PAID_WITH_FLASHBACK);
         break;
+    case ManaCost::MANA_PAID_WITH_MAYHEM:
+        hasFullfilledAlternateCost = (payResult == ManaCost::MANA_PAID_WITH_MAYHEM);
+        break;
     case ManaCost::MANA_PAID_WITH_RETRACE:
         hasFullfilledAlternateCost = (payResult == ManaCost::MANA_PAID_WITH_RETRACE);
         break;

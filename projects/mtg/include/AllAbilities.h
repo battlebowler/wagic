@@ -6942,6 +6942,21 @@ public:
     AACascade * clone() const;
 };
 
+//AADiscover: exile from top until a nonland with mana value <= N, cast it free, rest to bottom.
+//Clone of AACascade (EOC: Long-Range Sensor). nbcardsStr holds N (the mana-value threshold).
+class AADiscover: public ActivatedAbility
+{
+public:
+    string nbcardsStr;
+    MTGCardInstance * castingThis;
+    vector<MTGCardInstance*>selectedCards;
+    AADiscover(GameObserver* observer, int _id, MTGCardInstance * _source, MTGCardInstance * _target, string nbcardsStr, ManaCost * _cost = NULL);
+    int resolve();
+    void toCastCard(MTGCardInstance * card);
+    const string getMenuText();
+    AADiscover * clone() const;
+};
+
 //Generic skip turn/extra turn
 class AAModTurn: public ActivatedAbilityTP
 {

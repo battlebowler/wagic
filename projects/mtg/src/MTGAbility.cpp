@@ -2111,6 +2111,7 @@ MTGAbility * AbilityFactory::parseMagicLine(string s, int id, Spell * spell, MTG
     {
         observer->addObserver(NEW MTGFlashBackRule(observer, -1));
         observer->addObserver(NEW MTGTempFlashBackRule(observer, -1));
+        observer->addObserver(NEW MTGMayhemRule(observer, -1));
         return NULL;
     }
     //alternative cost type bestow
@@ -4798,6 +4799,15 @@ MTGAbility * AbilityFactory::parseMagicLine(string s, int id, Spell * spell, MTG
         return a;
     }
 
+    //Discover:N  (EOC) - exile to first nonland with mana value <= N, cast it free, rest to bottom
+    vector<string> splitDiscover = parseBetween(s, "discover:", " ", false);
+    if (splitDiscover.size())
+    {
+        MTGAbility * a = NEW AADiscover(observer, id, card, target, splitDiscover[1], NULL);
+        a->oneShot = 1;
+        return a;
+    }
+
     //modify turns
     vector<string> splitModTurn = parseBetween(s, "turns:", " ", false);
     if (splitModTurn.size())
@@ -6203,6 +6213,8 @@ int AbilityFactory::abilityEfficiency(MTGAbility * a, Player * p, int mode, Targ
     if (dynamic_cast<ABushidoAbility *> (a))
         return BAKA_EFFECT_GOOD;
     if (dynamic_cast<AACascade *> (a))
+        return BAKA_EFFECT_GOOD;
+    if (dynamic_cast<AADiscover *> (a))
         return BAKA_EFFECT_GOOD;
     if (dynamic_cast<AACastCard *> (a))
         return BAKA_EFFECT_GOOD;

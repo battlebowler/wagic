@@ -486,8 +486,21 @@ void GameStateAwards::buildAchievements()
 
     // A trophy for every set (dark until you've unlocked it). Generated from the live set list so new
     // sets always appear; art follows the "trophy_unlocked_<setcode>" convention (e.g. trophy_unlocked_TPR).
+    // Listed in alphabetical set-code order (info->id, case-insensitive) rather than set-list discovery order.
+    std::vector<std::pair<std::string, int> > trophyOrder;
     for (int si = 0; si < setlist.size(); si++)
     {
+        MTGSetInfo * info = setlist.getInfo(si);
+        if (!info) continue;
+        std::string key = info->id;
+        for (size_t k = 0; k < key.size(); k++)
+            if (key[k] >= 'A' && key[k] <= 'Z') key[k] = (char)(key[k] - 'A' + 'a');
+        trophyOrder.push_back(std::make_pair(key, si));
+    }
+    std::sort(trophyOrder.begin(), trophyOrder.end());
+    for (size_t oi = 0; oi < trophyOrder.size(); oi++)
+    {
+        int si = trophyOrder[oi].second;
         MTGSetInfo * info = setlist.getInfo(si);
         if (!info) continue;
         bool setEarned = options[Options::optionSet(si)].number != 0;

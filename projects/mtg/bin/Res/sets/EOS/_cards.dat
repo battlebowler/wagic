@@ -1,0 +1,305 @@
+[meta]
+name=Edge of Eternities: Stellar Sights
+author=battlebowler
+orderindex=EOS
+year=2025-08-01
+total=45
+[/meta]
+
+# ============================================================================
+# Edge of Eternities: Stellar Sights (EOS) for Wagic. Card data from Scryfall (set "eos").
+# IDs = 9052000 + collector number. A masterpiece bonus sheet of 45 nonbasic-land reprints.
+# 42 are referenced by primitive= (proven rules from the primitives DB); 3 are scripted inline.
+# ============================================================================
+
+[card]
+primitive=Ancient Tomb
+id=9052001
+rarity=M
+[/card]
+
+[card]
+primitive=Blast Zone
+id=9052002
+rarity=R
+[/card]
+
+[card]
+primitive=Blinkmoth Nexus
+id=9052003
+rarity=R
+[/card]
+
+[card]
+primitive=Bonders' Enclave
+id=9052004
+rarity=R
+[/card]
+
+[card]
+primitive=Cascading Cataracts
+id=9052005
+rarity=R
+[/card]
+
+[card]
+primitive=Cathedral of War
+id=9052006
+rarity=R
+[/card]
+
+[card]
+primitive=Celestial Colonnade
+id=9052007
+rarity=R
+[/card]
+
+[card]
+primitive=Contested War Zone
+id=9052008
+rarity=R
+[/card]
+
+[card]
+primitive=Creeping Tar Pit
+id=9052009
+rarity=R
+[/card]
+
+[card]
+primitive=Crystal Quarry
+id=9052010
+rarity=R
+[/card]
+
+[card]
+primitive=Deserted Temple
+id=9052011
+rarity=M
+[/card]
+
+[card]
+primitive=Dust Bowl
+id=9052012
+rarity=M
+[/card]
+
+[card]
+primitive=Echoing Deeps
+id=9052013
+rarity=R
+[/card]
+
+[card]
+primitive=Eldrazi Temple
+id=9052014
+rarity=R
+[/card]
+
+[card]
+primitive=Endless Sands
+id=9052015
+rarity=R
+[/card]
+
+[card]
+primitive=Gemstone Caverns
+id=9052016
+rarity=M
+[/card]
+
+[card]
+primitive=Grove of the Burnwillows
+id=9052017
+rarity=M
+[/card]
+
+[card]
+primitive=High Market
+id=9052018
+rarity=R
+[/card]
+
+[card]
+primitive=Hissing Quagmire
+id=9052019
+rarity=R
+[/card]
+
+[card]
+primitive=Inkmoth Nexus
+id=9052020
+rarity=M
+[/card]
+
+[card]
+primitive=Inventors' Fair
+id=9052021
+rarity=M
+[/card]
+
+[card]
+primitive=Lavaclaw Reaches
+id=9052022
+rarity=R
+[/card]
+
+[card]
+primitive=Lotus Field
+id=9052023
+rarity=M
+[/card]
+
+[card]
+primitive=Lumbering Falls
+id=9052024
+rarity=R
+[/card]
+
+[card]
+primitive=Mana Confluence
+id=9052025
+rarity=M
+[/card]
+
+[card]
+primitive=Meteor Crater
+id=9052026
+rarity=R
+[/card]
+
+[card]
+primitive=Mirrorpool
+id=9052027
+rarity=M
+[/card]
+
+[card]
+primitive=Mutavault
+id=9052028
+rarity=M
+[/card]
+
+[card]
+primitive=Mystifying Maze
+id=9052029
+rarity=R
+[/card]
+
+[card]
+primitive=Needle Spires
+id=9052030
+rarity=R
+[/card]
+
+[card]
+id=9052031
+name=Nesting Grounds
+rarity=R
+type=Land
+text={T}: Add {C}. -- {1}, {T}: Move a counter from target permanent you control onto a second target permanent. Activate only as a sorcery.
+auto={T}:add{c}
+grade=Borderline
+[/card]
+
+[card]
+primitive=Petrified Field
+id=9052032
+rarity=M
+[/card]
+
+[card]
+id=9052033
+name=Plaza of Heroes
+rarity=M
+type=Land
+text={T}: Add {C}. -- {T}: Add one mana of any color. Spend this mana only to cast a legendary spell. -- {T}: Add one mana of any color among legendary permanents you control. -- {3}, {T}, Exile this land: Target legendary creature gains hexproof and indestructible until end of turn.
+auto={T}:add{c}
+auto=this(variable{type:legendary:myrestrictedcastingzone}>0) {T}:add{w}
+auto=this(variable{type:legendary:myrestrictedcastingzone}>0) {T}:add{u}
+auto=this(variable{type:legendary:myrestrictedcastingzone}>0) {T}:add{b}
+auto=this(variable{type:legendary:myrestrictedcastingzone}>0) {T}:add{r}
+auto=this(variable{type:legendary:myrestrictedcastingzone}>0) {T}:add{g}
+auto=this(variable{type:legendary:mybattlefield}>0) {T}:_MANAOFANYCOLOR_
+auto={3}{T}:target(legendary creature) transforms((,hexproof,indestructible)) ueot && moveto(exile) all(this)
+grade=Borderline
+[/card]
+
+[card]
+primitive=Power Depot
+id=9052034
+rarity=R
+[/card]
+
+[card]
+primitive=Raging Ravine
+id=9052035
+rarity=R
+[/card]
+
+[card]
+primitive=Reflecting Pool
+id=9052036
+rarity=M
+[/card]
+
+[card]
+primitive=Scavenger Grounds
+id=9052037
+rarity=R
+[/card]
+
+[card]
+primitive=Shambling Vent
+id=9052038
+rarity=R
+[/card]
+
+[card]
+primitive=Stirring Wildwood
+id=9052039
+rarity=R
+[/card]
+
+[card]
+primitive=Strip Mine
+id=9052040
+rarity=M
+[/card]
+
+[card]
+id=9052041
+name=Sunken Citadel
+rarity=R
+type=Land
+subtype=Cave
+text=This land enters tapped. As it enters, choose a color. -- {T}: Add one mana of the chosen color. -- {T}: Add two mana of the chosen color. Spend this mana only to activate abilities of land sources.
+auto=tap(noevent)
+auto={T}:activatechooseacolor add{chosencolor} activatechooseend
+auto={T}:activatechooseacolor add{chosencolor} add{chosencolor} activatechooseend
+grade=Borderline
+[/card]
+
+[card]
+primitive=Swarmyard
+id=9052042
+rarity=R
+[/card]
+
+[card]
+primitive=Terrain Generator
+id=9052043
+rarity=R
+[/card]
+
+[card]
+primitive=Thespian's Stage
+id=9052044
+rarity=R
+[/card]
+
+[card]
+primitive=Wandering Fumarole
+id=9052045
+rarity=R
+[/card]

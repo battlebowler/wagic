@@ -1,12 +1,19 @@
-#EOC boot sanity: scripted comma-free EOC creatures load + are injectable (no gameplay)
+#EOC boot sanity: all comma-free scripted artifacts/creatures load + inject (no gameplay)
 [INIT]
 secondmain
 [PLAYER1]
 inplay:Surge Conductor
-inplay:Patrolling Peacemaker
-inplay:Baloth Prime
-inplay:Horizon Explorer
-inplay:Scouring Swarm
+inplay:Uthros Research Craft
+inplay:Exploration Broodship
+inplay:Insight Engine
+inplay:Solar Array
+inplay:Eumidian Wastewaker
+inplay:Depthshaker Titan
+inplay:Evendo Brushrazer
+inplay:Long-Range Sensor
+inplay:Moxite Refinery
+inplay:Gavel of the Righteous
+inplay:Loamcrafter Faun
 inplay:Grizzly Bears
 [PLAYER2]
 life:20
@@ -15,10 +22,17 @@ life:20
 secondmain
 [PLAYER1]
 inplay:Surge Conductor
-inplay:Patrolling Peacemaker
-inplay:Baloth Prime
-inplay:Horizon Explorer
-inplay:Scouring Swarm
+inplay:Uthros Research Craft
+inplay:Exploration Broodship
+inplay:Insight Engine
+inplay:Solar Array
+inplay:Eumidian Wastewaker
+inplay:Depthshaker Titan
+inplay:Evendo Brushrazer
+inplay:Long-Range Sensor
+inplay:Moxite Refinery
+inplay:Gavel of the Righteous
+inplay:Loamcrafter Faun
 inplay:Grizzly Bears
 [PLAYER2]
 life:20

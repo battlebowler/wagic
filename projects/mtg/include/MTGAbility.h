@@ -223,6 +223,7 @@ public:
         GRANTEDFLASHBACK_COST = 38,
         FORCED_TOKEN_CREATOR = 39,
         HIDDENVIEW = 40,
+        MAYHEM_COST = 41,
     };
 };
 

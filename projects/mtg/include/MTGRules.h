@@ -155,6 +155,21 @@ public:
     virtual MTGFlashBackRule * clone() const;
 };
 
+class MTGMayhemRule: public MTGAlternativeCostRule
+{
+public:
+
+    int isReactingToClick(MTGCardInstance * card, ManaCost * mana = NULL);
+    int reactToClick(MTGCardInstance * card);
+    virtual ostream& toString(ostream& out) const;
+    MTGMayhemRule(GameObserver* observer, int _id);
+    const string getMenuText()
+    {
+        return "Mayhem";
+    }
+    virtual MTGMayhemRule * clone() const;
+};
+
 class MTGTempFlashBackRule: public MTGAlternativeCostRule
 {
 public:

@@ -181,6 +181,8 @@ public class ImgDownloader {
     public static String scryfallSetCode(String set) {
         if (set == null) return null;
         if (set.equalsIgnoreCase("EOE")) return "eoe";
+        if (set.equalsIgnoreCase("EOC")) return "eoc";
+        if (set.equalsIgnoreCase("EOS")) return "eos";
         return null;
     }
 

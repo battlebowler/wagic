@@ -650,6 +650,17 @@ void WParsedInt::init(string s, Spell * spell, MTGCardInstance * card)
                 intValue++;
         }
     }
+    else if (s == "anycntall") // EOC (Lux Artillery): total counters across the controller's artifacts+creatures
+    {
+        intValue = 0;
+        for (int j = card->controller()->game->battlefield->nb_cards - 1; j >= 0; --j)
+        {
+            MTGCardInstance * c = card->controller()->game->battlefield->cards[j];
+            if (c && c->counters && (c->isCreature() || c->hasType(Subtypes::TYPE_ARTIFACT)))
+                for (size_t k = 0; k < c->counters->counters.size(); ++k)
+                    intValue += c->counters->counters[k]->nb;
+        }
+    }
     else if (s == "lifetotal" || s == "opponentlifetotal")
     {
         intValue = (s == "lifetotal")?target->controller()->life:target->controller()->opponent()->life;

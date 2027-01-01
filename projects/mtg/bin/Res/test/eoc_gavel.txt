@@ -1,0 +1,25 @@
+#Gavel of the Righteous: equipped creature gets +1/+1 for each counter on Gavel.
+#Equip to Grizzly Bears (2/2); begin-combat adds one charge counter to Gavel -> Grizzly is 3/3 ->
+#attacks -> P2 20->17. (If the per-counter scaling did NOT work, Grizzly would be 2/2 -> P2 18.)
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+inplay:Gavel of the Righteous,Grizzly Bears
+manapool:{3}
+life:20
+[PLAYER2]
+life:20
+[DO]
+Gavel of the Righteous
+Grizzly Bears
+goto combatattackers
+Grizzly Bears
+goto secondmain
+[ASSERT]
+secondmain
+[PLAYER1]
+inplay:Gavel of the Righteous,Grizzly Bears
+life:20
+[PLAYER2]
+life:17
+[END]

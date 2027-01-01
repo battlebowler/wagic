@@ -1,0 +1,23 @@
+#EOS boot sanity: the 3 scripted lands + a primitive reprint load + inject (no gameplay)
+[INIT]
+secondmain
+[PLAYER1]
+inplay:Plaza of Heroes
+inplay:Sunken Citadel
+inplay:Nesting Grounds
+inplay:Command Tower
+inplay:Grizzly Bears
+[PLAYER2]
+life:20
+[DO]
+[ASSERT]
+secondmain
+[PLAYER1]
+inplay:Plaza of Heroes
+inplay:Sunken Citadel
+inplay:Nesting Grounds
+inplay:Command Tower
+inplay:Grizzly Bears
+[PLAYER2]
+life:20
+[END]

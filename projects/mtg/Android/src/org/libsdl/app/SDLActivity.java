@@ -74,6 +74,7 @@ import java.net.URL;
 import java.net.URLConnection;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Enumeration;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
@@ -766,6 +767,9 @@ public class SDLActivity extends Activity implements OnKeyListener {
                     } finally {
                         try { if (zipFile != null) zipFile.close(); } catch (IOException ioe) {}
                     }
+                    // Show the download set list in alphabetical set-code order (each entry is the
+                    // set folder name = its set code, e.g. EOC/EOE/10E); zip enumeration order is arbitrary.
+                    Collections.sort(sets, String.CASE_INSENSITIVE_ORDER);
                     availableSets = new String[sets.size()];
                     checkedSet = new boolean[sets.size()];
                     progressBarDialogRes.setMax(sets.size());

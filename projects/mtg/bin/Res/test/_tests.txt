@@ -775,3 +775,36 @@ eoe_gravpack.txt
 eoe_lithobraking.txt
 eoe_steelswarm.txt
 eoe_systems_override.txt
+########################
+#Edge of Eternities Commander (EOC)
+########################
+eoc_pcsanity.txt
+eoc_gavel.txt
+########################
+#Edge of Eternities: Stellar Sights (EOS)
+########################
+eos_pcsanity.txt
+########################
+#Through the Omenpaths (OM1)
+########################
+om1_pcsanity.txt
+om1_mech.txt
+om1_mech2.txt
+om1_mech3.txt
+om1_mech4.txt
+om1_mech5.txt
+om1_mech6.txt
+om1_mech7.txt
+om1_mech8.txt
+om1_mech9.txt
+om1_mech10.txt
+om1_mech11.txt
+om1_mech12.txt
+om1_mech13.txt
+om1_mech14.txt
+om1_mech15.txt
+om1_mech16.txt
+om1_mech17.txt
+om1_mech18.txt
+om1_mech19.txt
+om1_mech20.txt

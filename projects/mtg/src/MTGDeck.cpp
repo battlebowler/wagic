@@ -250,10 +250,19 @@ int MTGAllCards::processConfLine(string &s, MTGCard *card, CardPrimitive * primi
         }
         break;
 
-    case 'm': //mana
+    case 'm': //mana / mayhem / modular
         if (!primitive) primitive = NEW CardPrimitive();
         {
-            if( key == "modular")//modular
+            if( key == "mayhem")//mayhem: castable from graveyard if discarded this turn
+            {
+                if(ManaCost * cost = primitive->getManaCost())
+                {
+                    string value = val;
+                    std::transform(value.begin(), value.end(), value.begin(), ::tolower);
+                    cost->setMayhem(ManaCost::parseManaCost(value));
+                }
+            }
+            else if( key == "modular")//modular
             {
                 primitive->setModularValue(val);
             }

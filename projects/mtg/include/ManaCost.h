@@ -32,6 +32,7 @@ protected:
     ManaCost * morph;
     ManaCost * Retrace;
     ManaCost * Bestow;
+    ManaCost * Mayhem;
     ManaCost * FlashBack;
     ManaCost * BuyBack;
     ManaCost * kicker;
@@ -51,7 +52,8 @@ public:
         MANA_PAID_WITH_SUSPEND = 8,
         MANA_PAID_WITH_OVERLOAD = 9,
         MANA_PAID_WITH_BESTOW = 10,
-        MANA_PAID_WITH_OTHERCOST = 11
+        MANA_PAID_WITH_OTHERCOST = 11,
+        MANA_PAID_WITH_MAYHEM = 12
     };
     ExtraCosts * extraCosts;
 
@@ -78,6 +80,9 @@ public:
 
     ManaCost * getBestow() { return Bestow; };
     void setBestow(ManaCost * aMana) { SAFE_DELETE(Bestow); Bestow = aMana; };
+
+    ManaCost * getMayhem() { return Mayhem; };
+    void setMayhem(ManaCost * aMana) { SAFE_DELETE(Mayhem); Mayhem = aMana; };
 
     ManaCost * getManaUsedToCast(){ return manaUsedToCast; };
     void setManaUsedToCast(ManaCost * aMana){ SAFE_DELETE(manaUsedToCast); manaUsedToCast = aMana;};

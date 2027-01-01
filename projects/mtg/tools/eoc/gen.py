@@ -144,19 +144,24 @@ SCRIPT = {
  # 8+ other artifacts you control gain indestructible + hexproof (lord-granted keywords).
  '2': dict(grade='Borderline', pt=('5','5'), abilities='flying',
            auto=[STATION, BECOMES(8),
-                 'this(counter{0/0.1.Charge}>=1) @my combatbegins:may counter(0/0,2,Charge) target(<upto:1>other artifact|mybattlefield)',
+                 'this(counter{0/0.1.Charge}>=1) @each my combatbegins:ability$!name(Choose one) choice name(+1/+1 counter) target(<upto:1>other artifact|mybattlefield) counter(1/1,1) _ choice name(Two charge counters) target(<upto:1>other artifact|mybattlefield) counter(0/0,2,Charge)!$ controller',
                  'this(counter{0/0.1.Charge}>=8) lord(other artifact|mybattlefield) indestructible',
                  'this(counter{0/0.1.Charge}>=8) lord(other artifact|mybattlefield) hexproof']),
  # #7 Uthros Research Craft (0/8, becomes at 12+). 3+ cast an artifact spell -> draw + charge.
- # ("+1/+0 per artifact you control" self-pump omitted for now — documented.)
+ # 12+ gets +1/+0 for each artifact you control (additive self-lord `lord(this) foreach(artifact) 1/0`,
+ # NOT a CDA, so no conflict with the explicit 0/8 + Station).
  '7': dict(grade='Borderline', pt=('0','8'), abilities='flying',
            auto=[STATION, BECOMES(12),
-                 'this(counter{0/0.1.Charge}>=3) @movedTo(artifact|mystack):draw:1 && counter(0/0,1,Charge) all(this)']),
- # #14 Exploration Broodship (4/4, becomes at 8+). 3+ play an additional land each of your turns.
- # (8+ "once/turn cast a permanent from GY by sacrificing a land" omitted for now — documented.)
+                 'this(counter{0/0.1.Charge}>=3) @movedTo(artifact|mystack):draw:1 && counter(0/0,1,Charge) all(this)',
+                 'this(counter{0/0.1.Charge}>=12) lord(this) foreach(artifact|mybattlefield) 1/0']),
+ # #14 Exploration Broodship (4/4, becomes at 8+). 3+ play an additional land each of your turns (maxPlay).
+ # 8+ once/turn, sacrifice a land to let a permanent card in your graveyard be cast from there this turn
+ # (canPlayFromGraveyard + sac-a-land cost + limit:1). Models "cast by sacrificing a land as an additional
+ # cost" as "sac a land to unlock the cast" — same net cost/outcome; sorcery-speed approximated by limit:1.
  '14': dict(grade='Borderline', pt=('4','4'), abilities='flying',
            auto=[STATION, BECOMES(8),
-                 'this(counter{0/0.1.Charge}>=3) maxPlay(land)+1']),
+                 'this(counter{0/0.1.Charge}>=3) maxPlay(land)+1',
+                 'this(counter{0/0.1.Charge}>=8) {S(land|mybattlefield)}:target(*[-instant;-sorcery]|mygraveyard) canPlayFromGraveyard ueot limit:1']),
  # ===== non-Spacecraft commanders =====
  # #3 Kilo, Apogee Mind (3/3, haste auto-detected): becomes tapped -> proliferate.
  '3': dict(grade='Borderline', auto=['@tapped(this):_PROLIFERATE_']),
@@ -169,20 +174,27 @@ SCRIPT = {
  # #19 Surge Conductor (3/2): whenever another nontoken artifact you control enters, proliferate.
  '19': dict(grade='Borderline', auto=['@movedTo(other artifact[-token]|mybattlefield):_PROLIFERATE_']),
  # ===== other new creatures/artifacts =====
- # #5 Patrolling Peacemaker (0/0): enters with two +1/+1 counters. (The "opponent commits a crime ->
- # proliferate" trigger is omitted — no stock "crime" idiom; documented.)
- '5':  dict(grade='Borderline', auto=['counter(1/1,2)']),
+ # #5 Patrolling Peacemaker (0/0): enters with two +1/+1 counters; whenever an opponent commits a crime,
+ # proliferate.
+ # Crime = an opponent targets (a) a player, (b) anything you control, or (c) a card in your graveyard.
+ # All three are now watched: player via @targeted(player), battlefield + graveyard via @targeted(zone),
+ # each restricted to opponent-sourced targeting (from(*|opponentzones)).
+ '5':  dict(grade='Borderline', auto=['counter(1/1,2)',
+            '@targeted(player) from(*|opponentzones):_PROLIFERATE_',
+            '@targeted(*|mybattlefield) from(*|opponentzones):_PROLIFERATE_',
+            '@targeted(*|mygraveyard) from(*|opponentzones):_PROLIFERATE_']),
  # #13 Baloth Prime (10/10): enters tapped with six stun counters; when you sacrifice a land, create a
- # 4/4 green Beast and untap this (the token's "tapped" is omitted); {4}, Sac a land: gain 2 life.
+ # TAPPED 4/4 green Beast and untap this; {4}, Sac a land: gain 2 life. (token enters tapped via and!(tap)!)
  '13': dict(grade='Borderline', auto=['tap(noevent)', 'counter(0/0,6,Stun)',
-            '@sacrificed(land|mybattlefield):token(Beast^Creature Beast^4/4^green) && untap all(this)',
+            '@sacrificed(land|mybattlefield):token(Beast^Creature Beast^4/4^green) and!( tap(noevent) )! && untap all(this)',
             '{4}{S(land|mybattlefield)}:life:2 controller']),
- # #15 Horizon Explorer (2/4): whenever you attack a player, create a Lander. ("Lands you control
- # enter untapped" static omitted — most lands already enter untapped; documented.)
- '15': dict(grade='Borderline', auto=['@attacking:'+LANDER]),
+ # #15 Horizon Explorer (2/4): whenever you attack a player, create a Lander; "lands you control enter
+ # untapped" via @movedTo(land|mybattlefield):untap — each land is untapped as it enters (no-op for ones
+ # that were already untapped; undoes a tapland's self-tap), so your lands effectively enter untapped.
+ '15': dict(grade='Borderline', auto=['@attacking:'+LANDER, '@movedTo(land|mybattlefield):untap']),
  # #16 Scouring Swarm (1/1 flying): when you sacrifice a land, if 7+ land cards are in your graveyard
- # create a copy of this, otherwise a 1/1 black flying Insect. (The copy's "tapped" is omitted.)
- '16': dict(grade='Borderline', auto=['@sacrificed(land|mybattlefield):if type(land|mygraveyard)~morethan~6 then clone(this) else token(Insect^Creature Insect^1/1^black^flying)']),
+ # create a TAPPED copy of this, otherwise a TAPPED 1/1 black flying Insect. (both tapped via and!(tap)!)
+ '16': dict(grade='Borderline', auto=['@sacrificed(land|mybattlefield):if type(land|mygraveyard)~morethan~6 then clone(this) and!( tap(noevent) )! else token(Insect^Creature Insect^1/1^black^flying) and!( tap(noevent) )!']),
  # ===== lands =====
  # #20 Eumidian Hatchery: {T}, Pay 1 life: add {B} + a hatchling counter; when it dies, make a 1/1
  # black flying Insect per hatchling counter.
@@ -202,6 +214,85 @@ SCRIPT = {
  # #18 Solar Array: {T}: add one mana of any color. (The "next artifact spell you cast this turn gains
  # sunburst" rider is omitted — no stock static-grant idiom for it; documented.)
  '18': dict(grade='Borderline', auto=['{T}:_MANAOFANYCOLOR_']),
+ # ===== hard tail (best-effort faithful subset; documented approximations) =====
+ # #8 Eumidian Wastewaker (4/4): attack -> you and defending player each discard (the "or sacrifice a
+ # permanent" modal and the "draw a card per land put into a graveyard this way" payoff remain approximated).
+ # Encore {6}{B}{B} is now implemented (Unearth-style autograveyard): for a single opponent it returns this
+ # with haste + mustattack, sacrificed at the next end step and exiled on the way out so it can't be
+ # re-encored — the faithful 1v1 model of "create a token copy that attacks, haste, sac at next end step."
+ '8':  dict(grade='Borderline', auto=['@attacking:discard:1 controller && discard:1 opponent'],
+            lines=['autograveyard={6}{B}{B}:name(Encore) moveto(mybattlefield) and!( transforms((,haste,newability[mustattack],newability[exiledeath],newability[phaseaction[end once sourceinplay] sacrifice])) forever )! asSorcery']),
+ # #9 Depthshaker Titan (5/5): ETB any number of target noncreature artifacts become 3/3 artifact
+ # creatures and are SACRIFICED at the next end step (phaseaction[end once sourceinplay] sacrifice,
+ # the same sac-at-next-end idiom encore uses); your artifact creatures get melee + trample + haste.
+ # Melee ("+1/+1 ueot per opponent you attacked this combat") is modeled for 1v1 as a +1/+1 lord on
+ # attacking artifact creatures (engine play is 1v1).
+ '9':  dict(grade='Borderline', auto=[
+            '@movedTo(this|mybattlefield):target(<anyamount>artifact[-creature]|mybattlefield) becomes(Artifact Creature,3/3) and!( transforms((,newability[phaseaction[end once sourceinplay] sacrifice])) forever )!',
+            'lord(artifact creature|mybattlefield) trample', 'lord(artifact creature|mybattlefield) haste',
+            'lord(artifact creature[attacking]|mybattlefield) 1/1']),
+ # #10 Evendo Brushrazer (2/2): {T}, Sac a land: add {R}{R}; when you sacrifice a nontoken permanent,
+ # exile the top card and you may play it from exile (the "only during your turn, only if you've
+ # sacrificed this turn" gate is approximated as always-playable-once-exiled).
+ '10': dict(grade='Borderline', auto=['{T}{S(land|mybattlefield)}:add{R}{R}',
+            '@sacrificed(*[-token]|mybattlefield):moveto(myexile) and!( transforms((,canplayfromexile)) forever )! all(*[zpos=1]|mylibrary)']),
+ # #11 Long-Range Sensor: whenever you attack a player, charge counter; {1}, remove two charge:
+ # Discover 4 (engine hook AADiscover, mirrors cascade). "cast it free OR put in hand" is the free
+ # cast; rest go to the bottom.
+ '11': dict(grade='Borderline', auto=['@attacking:counter(0/0,1,Charge) all(this)',
+            '{1}{C(0/0,-2,Charge)}:discover:4 assorcery']),
+ # #12 Planetary Annihilation: deals 6 damage to each creature (faithful). The "each player chooses
+ # six lands they control, then sacrifices the rest" is OMITTED — no keep-N-sacrifice-rest idiom.
+ '12': dict(grade='Borderline', auto=['all(creature) damage:6']),
+ # #17 Moxite Refinery: {2},{T}: modal — put a charge counter on target artifact OR a +1/+1 counter
+ # on target creature. The variable X (and the "remove X counters from a permanent you control" cost)
+ # is approximated as a fixed 1.
+ '17': dict(grade='Borderline', auto=['{2}{T}:ability$!choice name(Charge an artifact) counter(0/0,1,Charge) target(artifact) _ choice name(Counter a creature) counter(1/1) target(creature)!$ controller assorcery']),
+ # #55 Gavel of the Righteous (Equipment): begin combat -> charge counter; equipped creature gets
+ # +1/+1 for EACH counter on Gavel (teach ... storedhascntanycnt nonstatic -> storedhascntanycnt counts
+ # the equipment's OWN counters, re-evaluated dynamically); double strike while Gavel has 4+ counters;
+ # Equip: pay {3} OR remove a counter from Gavel ({C(0/0,-1,Charge)} is the counter-removal cost).
+ '55': dict(grade='Borderline', auto=[
+            '@each my combatbegins:counter(0/0,1,Charge)',
+            'teach(creature) transforms((,newability[storedhascntanycnt/storedhascntanycnt nonstatic]))',
+            'this(counter{0/0.1.Charge}>=4) teach(creature) double strike',
+            '{3}:equip', '{C(0/0,-1,Charge)}:equip']),
+ # #77 Ripples of Potential: proliferate, then you may phase out your permanents carrying a +1/+1 OR a
+ # charge counter (the two counter kinds this set's proliferate actually grows — a close model of
+ # "permanents that had a counter put on them this way"; phasing IS engine-supported).
+ '77': dict(grade='Borderline', auto=['_PROLIFERATE_ && may all(*[counter{1/1.1};counter{0/0.1.Charge}]|mybattlefield) phaseout']),
+ # #82 Braids, Arisen Nightmare: your end step, you may sacrifice a permanent; if you do, each opponent
+ # MAY sacrifice a permanent, ELSE they lose 2 and you draw. The opponent's out is modeled with an
+ # opponent-controlled ability$ (so `controller`=that opponent, and `opponent` from inside it = you):
+ # `may sacrifice … else life:-2 controller && draw:1 opponent`. Only the "sharing a card type with it"
+ # restriction on their sacrifice is approximated as "any permanent".
+ '82': dict(grade='Borderline', auto=['@my end:may sacrifice notaTarget(artifact,creature,enchantment,land,planeswalker|mybattlefield) && all(opponent) ability$!name(Sacrifice a permanent, else lose 2 and they draw) may sacrifice notaTarget(artifact,creature,enchantment,land,planeswalker|mybattlefield) else life:-2 controller && draw:1 opponent!$ opponent']),
+ # #99 Loamcrafter Faun (3/3): ETB you may discard a card, then return a nonland permanent card from
+ # your graveyard to hand. ("one or more LAND cards / up to that many" is approximated as discard 1 /
+ # return 1; the discard is not restricted to lands — no type-discard idiom.)
+ '99': dict(grade='Borderline', auto=['@movedTo(this|mybattlefield):may discard:1 && moveTo(myhand) target(*[-land]|mygraveyard)']),
+ # #130 Worldsoul's Rage ({X}{R}{G}): deal X damage to any target; put up to X land cards from your
+ # hand and/or graveyard onto the battlefield tapped. Fully faithful (<upto:x> reads the cast X;
+ # and!(tap(noevent))! makes them enter tapped; multi-zone hand+graveyard source).
+ '130': dict(grade='Borderline', auto=['damage:x target(anytarget)',
+             'moveTo(mybattlefield) and!(tap(noevent))! target(<upto:x>land|myhand,mygraveyard)']),
+ # #140 Lux Artillery: BOTH clauses now scripted, no core-engine edit. (1) "your artifact creature spells
+ # gain sunburst" via a continuous hand-lord `lord(artifact creature|myhand) sunburst` — grants the real
+ # SUNBURST keyword to your artifact-creature cards while they're in hand, which is exactly where the
+ # engine's sunburst payment path reads `card->has(SUNBURST)` (MTGRules.cpp, inside the canAfford block,
+ # while the card is still in hand), so it counts colors spent and adds +1/+1 counters on entry. (2) the
+ # end-step payoff via the `anycntall` token: 30+ counters across your artifacts+creatures -> deal 10 to
+ # each opponent. NOTE: the grant is load+code-verified; the harness can't drive multi-color casting, so
+ # the colors-counted behaviour is an on-device check (the same class as crime/encore).
+ '140': dict(grade='Borderline', auto=['lord(artifact creature|myhand) sunburst',
+             '@each my end restriction{compare(anycntall)~morethan~29}:damage:10 opponent']),
+ # ===== left honestly Unsupported — genuinely infeasible without risking the existing card suite =====
+ # #67 Resourceful Defense: both abilities MOVE counters. Faithful needs (a) last-known-counter info for
+ # the leave-trigger (the engine wipes a permanent's counters right after the leave event fires — see
+ # MTGGameZones.cpp) and (b) a TWO-target activated ability ("from target A onto a second target B");
+ # Wagic abilities are single-target (fight uses ANinja, not two targets). Both are cross-cutting/risky.
+ # Left Unsupported (honest) rather than ship a misleading partial.
+ '67': dict(grade='Unsupported'),
 }
 
 # EOC has no Warp cards; machinery kept inert for structural parity with the EOE generator.

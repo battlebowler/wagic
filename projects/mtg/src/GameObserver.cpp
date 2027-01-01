@@ -694,7 +694,7 @@ void GameObserver::gameStateBasedEffects()
                 //reset alternate paid
                 if(card && (isInGrave(card)||isInHand(card)||isInExile(card)))
                 {
-                    for (int i = 0; i < ManaCost::MANA_PAID_WITH_BESTOW +1; i++)
+                    for (int i = 0; i < ManaCost::MANA_PAID_WITH_MAYHEM +1; i++)
                         card->alternateCostPaid[i] = 0;
                 }
                 //test zone position

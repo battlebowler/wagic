@@ -1222,6 +1222,59 @@ MTGFlashBackRule * MTGFlashBackRule::clone() const
     return NEW MTGFlashBackRule(*this);
 }
 
+//-------------------------------------------------------------------------
+//mayhem - cast from graveyard for its mayhem cost if it was discarded this turn
+MTGMayhemRule::MTGMayhemRule(GameObserver* observer, int _id) :
+MTGAlternativeCostRule(observer, _id)
+{
+    aType = MTGAbility::MAYHEM_COST;
+}
+int MTGMayhemRule::isReactingToClick(MTGCardInstance * card, ManaCost * mana)
+{
+    Player * player = game->currentlyActing();
+    if (!player->game->graveyard->hasCard(card))
+        return 0;
+    if (!card->discarded)
+        return 0;
+    if(!card->getManaCost()->getMayhem())
+        return 0;
+    ManaCost * mayhemCost = card->getManaCost()->getMayhem();
+    if(mayhemCost->extraCosts)
+        for(unsigned int i = 0; i < mayhemCost->extraCosts->costs.size();i++)
+        {
+            mayhemCost->extraCosts->costs[i]->setSource(card);
+        }
+    return MTGAlternativeCostRule::isReactingToClick(card, mana, mayhemCost );
+}
+
+int MTGMayhemRule::reactToClick(MTGCardInstance * card)
+{
+    ManaCost * mayhemCost = card->getManaCost()->getMayhem();
+    if(!mayhemCost) return 0;
+    if(mayhemCost->extraCosts)
+        for(unsigned int i = 0; i < mayhemCost->extraCosts->costs.size();i++)
+        {
+            mayhemCost->extraCosts->costs[i]->setSource(card);
+        }
+    if (!isReactingToClick(card))
+        return 0;
+
+    card->paymenttype = MTGAbility::MAYHEM_COST;
+
+    return MTGAlternativeCostRule::reactToClick(card, mayhemCost, ManaCost::MANA_PAID_WITH_MAYHEM);
+
+}
+
+ostream& MTGMayhemRule::toString(ostream& out) const
+{
+    out << "MTGMayhemRule ::: (";
+    return MTGAbility::toString(out) << ")";
+}
+MTGMayhemRule * MTGMayhemRule::clone() const
+{
+    return NEW MTGMayhemRule(*this);
+}
+
 //temporary flashback
 MTGTempFlashBackRule::MTGTempFlashBackRule(GameObserver* observer, int _id) :
 MTGAlternativeCostRule(observer, _id)

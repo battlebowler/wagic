@@ -467,6 +467,7 @@ ManaCost::ManaCost(ManaCost * manaCost)
     morph = NEW ManaCost( manaCost->morph );
     suspend = NEW ManaCost( manaCost->suspend );
     Bestow = NEW ManaCost(manaCost->Bestow);
+    Mayhem = NEW ManaCost(manaCost->Mayhem);
     extraCosts = NULL;
     if (manaCost->extraCosts)
     {
@@ -499,6 +500,7 @@ ManaCost::ManaCost(const ManaCost& manaCost)
     morph = NEW ManaCost( manaCost.morph );
     suspend = NEW ManaCost( manaCost.suspend );
     Bestow = NEW ManaCost(manaCost.Bestow);
+    Mayhem = NEW ManaCost(manaCost.Mayhem);
     extraCosts = NULL;
     if (manaCost.extraCosts)
     {
@@ -527,6 +529,7 @@ ManaCost & ManaCost::operator= (const ManaCost & manaCost)
         morph = manaCost.morph;
         suspend = manaCost.suspend;
         Bestow = manaCost.Bestow;
+        Mayhem = manaCost.Mayhem;
         manaUsedToCast = manaCost.manaUsedToCast;
         xColor = manaCost.xColor;
     }
@@ -543,7 +546,7 @@ ManaCost::~ManaCost()
     SAFE_DELETE(Retrace);
     SAFE_DELETE(morph);
     SAFE_DELETE(suspend);
-    SAFE_DELETE(Bestow);
+    SAFE_DELETE(Bestow); SAFE_DELETE(Mayhem);
     SAFE_DELETE(manaUsedToCast);
 
     cost.erase(cost.begin() ,cost.end());
@@ -603,7 +606,7 @@ int ManaCost::hasAnotherCost()
     if(kicker)
         result = 1;
     //kicker is the only one ai knows for now, later hasAnotherCost() can be used to determine other cost types.
-    if(Retrace || BuyBack || alternative || FlashBack || morph || suspend || Bestow)
+    if(Retrace || BuyBack || alternative || FlashBack || morph || suspend || Bestow || Mayhem)
         result = 1;
     return result;
 }
@@ -628,6 +631,7 @@ void ManaCost::init()
     morph = NULL;
     suspend = NULL;
     Bestow = NULL;
+    Mayhem = NULL;
     manaUsedToCast = NULL;
     isMulti = false;
     xColor = -1;
@@ -652,7 +656,7 @@ void ManaCost::resetCosts()
     SAFE_DELETE(Retrace);
     SAFE_DELETE(morph);
     SAFE_DELETE(suspend);
-    SAFE_DELETE(Bestow);
+    SAFE_DELETE(Bestow); SAFE_DELETE(Mayhem);
 }
 
 void ManaCost::copy(ManaCost * _manaCost)
@@ -719,11 +723,16 @@ void ManaCost::copy(ManaCost * _manaCost)
         suspend = NEW ManaCost();
         suspend->copy(_manaCost->suspend);
     }
-    SAFE_DELETE(Bestow);
+    SAFE_DELETE(Bestow); SAFE_DELETE(Mayhem);
     if (_manaCost->Bestow)
     {
         Bestow = NEW ManaCost();
         Bestow->copy(_manaCost->Bestow);
+    }
+    if (_manaCost->Mayhem)
+    {
+        Mayhem = NEW ManaCost();
+        Mayhem->copy(_manaCost->Mayhem);
     }
     xColor = _manaCost->xColor;
 }
@@ -1265,7 +1274,7 @@ void ManaPool::Empty()
     SAFE_DELETE(Retrace);
     SAFE_DELETE(morph);
     SAFE_DELETE(suspend);
-    SAFE_DELETE(Bestow);
+    SAFE_DELETE(Bestow); SAFE_DELETE(Mayhem);
     SAFE_DELETE(manaUsedToCast);
     init();
     WEvent * e = NEW WEventEmptyManaPool(this);

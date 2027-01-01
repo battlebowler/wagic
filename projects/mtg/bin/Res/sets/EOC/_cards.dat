@@ -49,7 +49,7 @@ abilities=flying
 text=Station (Tap another creature you control: Put charge counters equal to its power on this Spacecraft. Station only as a sorcery. It's an artifact creature at 8+.) -- 1+ | At the beginning of combat on your turn, put your choice of a +1/+1 counter or two charge counters on up to one other target artifact. -- 8+ | Flying -- Other artifacts you control have hexproof and indestructible.
 auto={T(other creature|mybattlefield)}:counter(0/0,storedpower,Charge) assorcery
 auto=this(counter{0/0.1.Charge}>=8) becomes(Artifact Creature)
-auto=this(counter{0/0.1.Charge}>=1) @my combatbegins:may counter(0/0,2,Charge) target(<upto:1>other artifact|mybattlefield)
+auto=this(counter{0/0.1.Charge}>=1) @each my combatbegins:ability$!name(Choose one) choice name(+1/+1 counter) target(<upto:1>other artifact|mybattlefield) counter(1/1,1) _ choice name(Two charge counters) target(<upto:1>other artifact|mybattlefield) counter(0/0,2,Charge)!$ controller
 auto=this(counter{0/0.1.Charge}>=8) lord(other artifact|mybattlefield) indestructible
 auto=this(counter{0/0.1.Charge}>=8) lord(other artifact|mybattlefield) hexproof
 grade=Borderline
@@ -97,6 +97,9 @@ power=0
 toughness=0
 text=This creature enters with two +1/+1 counters on it. -- Whenever an opponent commits a crime, proliferate. (They commit a crime if they target an opponent, anything an opponent controls, and/or cards in an opponent's graveyard. To proliferate, you choose any number of permanents and/or players, then give each another counter of each kind already there.)
 auto=counter(1/1,2)
+auto=@targeted(player) from(*|opponentzones):_PROLIFERATE_
+auto=@targeted(*|mybattlefield) from(*|opponentzones):_PROLIFERATE_
+auto=@targeted(*|mygraveyard) from(*|opponentzones):_PROLIFERATE_
 grade=Borderline
 [/card]
 
@@ -125,6 +128,7 @@ text=Station (Tap another creature you control: Put charge counters equal to its
 auto={T(other creature|mybattlefield)}:counter(0/0,storedpower,Charge) assorcery
 auto=this(counter{0/0.1.Charge}>=12) becomes(Artifact Creature)
 auto=this(counter{0/0.1.Charge}>=3) @movedTo(artifact|mystack):draw:1 && counter(0/0,1,Charge) all(this)
+auto=this(counter{0/0.1.Charge}>=12) lord(this) foreach(artifact|mybattlefield) 1/0
 grade=Borderline
 [/card]
 
@@ -138,7 +142,9 @@ subtype=Insect Cleric
 power=4
 toughness=4
 text=Whenever this creature attacks, you and defending player each discard a card or sacrifice a permanent. You draw a card for each land card put into a graveyard this way. -- Encore {6}{B}{B} ({6}{B}{B}, Exile this card from your graveyard: For each opponent, create a token copy that attacks that opponent this turn if able. They gain haste. Sacrifice them at the beginning of the next end step. Activate only as a sorcery.)
-grade=Unsupported
+auto=@attacking:discard:1 controller && discard:1 opponent
+autograveyard={6}{B}{B}:name(Encore) moveto(mybattlefield) and!( transforms((,haste,newability[mustattack],newability[exiledeath],newability[phaseaction[end once sourceinplay] sacrifice])) forever )! asSorcery
+grade=Borderline
 [/card]
 
 [card]
@@ -151,7 +157,11 @@ subtype=Robot
 power=5
 toughness=5
 text=When this creature enters, any number of target noncreature artifacts you control become 3/3 artifact creatures. Sacrifice them at the beginning of the next end step. -- Each artifact creature you control has melee, trample, and haste. (Whenever a creature with melee attacks, it gets +1/+1 until end of turn for each opponent you attacked this combat.)
-grade=Unsupported
+auto=@movedTo(this|mybattlefield):target(<anyamount>artifact[-creature]|mybattlefield) becomes(Artifact Creature,3/3) and!( transforms((,newability[phaseaction[end once sourceinplay] sacrifice])) forever )!
+auto=lord(artifact creature|mybattlefield) trample
+auto=lord(artifact creature|mybattlefield) haste
+auto=lord(artifact creature[attacking]|mybattlefield) 1/1
+grade=Borderline
 [/card]
 
 [card]
@@ -164,7 +174,9 @@ subtype=Insect Warrior
 power=2
 toughness=2
 text=Whenever you sacrifice a nontoken permanent, exile the top card of your library. -- During your turn, as long as you've sacrificed a nontoken permanent this turn, you may play cards exiled with this creature. -- {T}, Sacrifice a land: Add {R}{R}.
-grade=Unsupported
+auto={T}{S(land|mybattlefield)}:add{R}{R}
+auto=@sacrificed(*[-token]|mybattlefield):moveto(myexile) and!( transforms((,canplayfromexile)) forever )! all(*[zpos=1]|mylibrary)
+grade=Borderline
 [/card]
 
 [card]
@@ -174,7 +186,9 @@ rarity=R
 mana={2}{R}
 type=Artifact
 text=Whenever you attack a player, put a charge counter on this artifact. -- {1}, Remove two charge counters from this artifact: Discover 4. Activate only as a sorcery. (Exile cards from the top of your library until you exile a nonland card with mana value 4 or less. Cast it without paying its mana cost or put it into your hand. Put the rest on the bottom in a random order.)
-grade=Unsupported
+auto=@attacking:counter(0/0,1,Charge) all(this)
+auto={1}{C(0/0,-2,Charge)}:discover:4 assorcery
+grade=Borderline
 [/card]
 
 [card]
@@ -184,7 +198,8 @@ rarity=R
 mana={3}{R}{R}
 type=Sorcery
 text=Each player chooses six lands they control, then sacrifices the rest. Planetary Annihilation deals 6 damage to each creature.
-grade=Unsupported
+auto=all(creature) damage:6
+grade=Borderline
 [/card]
 
 [card]
@@ -199,7 +214,7 @@ toughness=10
 text=This creature enters tapped with six stun counters on it. (If a permanent with a stun counter would become untapped, remove one from it instead.) -- Whenever you sacrifice a land, create a tapped 4/4 green Beast creature token and untap this creature. -- {4}, Sacrifice a land: You gain 2 life.
 auto=tap(noevent)
 auto=counter(0/0,6,Stun)
-auto=@sacrificed(land|mybattlefield):token(Beast^Creature Beast^4/4^green) && untap all(this)
+auto=@sacrificed(land|mybattlefield):token(Beast^Creature Beast^4/4^green) and!( tap(noevent) )! && untap all(this)
 auto={4}{S(land|mybattlefield)}:life:2 controller
 grade=Borderline
 [/card]
@@ -218,6 +233,7 @@ text=Station (Tap another creature you control: Put charge counters equal to its
 auto={T(other creature|mybattlefield)}:counter(0/0,storedpower,Charge) assorcery
 auto=this(counter{0/0.1.Charge}>=8) becomes(Artifact Creature)
 auto=this(counter{0/0.1.Charge}>=3) maxPlay(land)+1
+auto=this(counter{0/0.1.Charge}>=8) {S(land|mybattlefield)}:target(*[-instant;-sorcery]|mygraveyard) canPlayFromGraveyard ueot limit:1
 grade=Borderline
 [/card]
 
@@ -232,6 +248,7 @@ power=2
 toughness=4
 text=Lands you control enter untapped. -- Whenever you attack a player, create a Lander token. (It's an artifact with "{2}, {T}, Sacrifice this token: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle.")
 auto=@attacking:token(Lander^Lander Artifact^0/0) and!( transforms((,newability[{2}{T}{S}:notaTarget(land[basic]|myLibrary) moveTo(myBattlefield)])) forever )!
+auto=@movedTo(land|mybattlefield):untap
 grade=Borderline
 [/card]
 
@@ -246,7 +263,7 @@ power=1
 toughness=1
 abilities=flying
 text=Flying -- Whenever you sacrifice a land, create a tapped token that's a copy of this creature if seven or more land cards are in your graveyard. Otherwise, create a tapped 1/1 black Insect creature token with flying.
-auto=@sacrificed(land|mybattlefield):if type(land|mygraveyard)~morethan~6 then clone(this) else token(Insect^Creature Insect^1/1^black^flying)
+auto=@sacrificed(land|mybattlefield):if type(land|mygraveyard)~morethan~6 then clone(this) and!( tap(noevent) )! else token(Insect^Creature Insect^1/1^black^flying) and!( tap(noevent) )!
 grade=Borderline
 [/card]
 
@@ -257,7 +274,8 @@ rarity=R
 mana={2}
 type=Artifact
 text={2}, {T}, Remove X counters from an artifact or creature you control: Choose one. Activate only as a sorcery. -- • Put X charge counters on target artifact. -- • Put X +1/+1 counters on target creature.
-grade=Unsupported
+auto={2}{T}:ability$!choice name(Charge an artifact) counter(0/0,1,Charge) target(artifact) _ choice name(Counter a creature) counter(1/1) target(creature)!$ controller assorcery
+grade=Borderline
 [/card]
 
 [card]
@@ -412,7 +430,12 @@ mana={2}
 type=Artifact
 subtype=Equipment
 text=At the beginning of combat on your turn, put a charge counter on this Equipment. -- Equipped creature gets +1/+1 for each counter on this Equipment. -- As long as this Equipment has four or more counters on it, equipped creature has double strike. -- Equip—Pay {3} or remove a counter from this Equipment.
-grade=Unsupported
+auto=@each my combatbegins:counter(0/0,1,Charge)
+auto=teach(creature) transforms((,newability[storedhascntanycnt/storedhascntanycnt nonstatic]))
+auto=this(counter{0/0.1.Charge}>=4) teach(creature) double strike
+auto={3}:equip
+auto={C(0/0,-1,Charge)}:equip
+grade=Borderline
 [/card]
 
 [card]
@@ -552,7 +575,8 @@ rarity=R
 mana={1}{U}
 type=Instant
 text=Proliferate, then choose any number of permanents you control that had a counter put on them this way. Those permanents phase out. (To proliferate, choose any number of permanents and/or players, then give each another counter of each kind already there. Treat phased-out permanents and anything attached to them as though they don't exist until their controller's next turn.)
-grade=Unsupported
+auto=_PROLIFERATE_ && may all(*[counter{1/1.1};counter{0/0.1.Charge}]|mybattlefield) phaseout
+grade=Borderline
 [/card]
 
 [card]
@@ -589,7 +613,8 @@ subtype=Nightmare
 power=3
 toughness=3
 text=At the beginning of your end step, you may sacrifice an artifact, creature, enchantment, land, or planeswalker. If you do, each opponent may sacrifice a permanent of their choice that shares a card type with it. For each opponent who doesn't, that player loses 2 life and you draw a card.
-grade=Unsupported
+auto=@my end:may sacrifice notaTarget(artifact,creature,enchantment,land,planeswalker|mybattlefield) && all(opponent) ability$!name(Sacrifice a permanent, else lose 2 and they draw) may sacrifice notaTarget(artifact,creature,enchantment,land,planeswalker|mybattlefield) else life:-2 controller && draw:1 opponent!$ opponent
+grade=Borderline
 [/card]
 
 [card]
@@ -698,7 +723,8 @@ subtype=Satyr Druid
 power=3
 toughness=3
 text=When this creature enters, you may discard one or more land cards. When you do, return up to that many target nonland permanent cards from your graveyard to your hand.
-grade=Unsupported
+auto=@movedTo(this|mybattlefield):may discard:1 && moveTo(myhand) target(*[-land]|mygraveyard)
+grade=Borderline
 [/card]
 
 [card]
@@ -888,7 +914,9 @@ rarity=R
 mana={X}{R}{G}
 type=Sorcery
 text=Worldsoul's Rage deals X damage to any target. Put up to X land cards from your hand and/or graveyard onto the battlefield tapped.
-grade=Unsupported
+auto=damage:x target(anytarget)
+auto=moveTo(mybattlefield) and!(tap(noevent))! target(<upto:x>land|myhand,mygraveyard)
+grade=Borderline
 [/card]
 
 [card]
@@ -952,7 +980,9 @@ rarity=R
 mana={4}
 type=Artifact
 text=Whenever you cast an artifact creature spell, it gains sunburst. (It enters with a +1/+1 counter on it for each color of mana spent to cast it.) -- At the beginning of your end step, if there are thirty or more counters among artifacts and creatures you control, this artifact deals 10 damage to each opponent.
-grade=Unsupported
+auto=lord(artifact creature|myhand) sunburst
+auto=@each my end restriction{compare(anycntall)~morethan~29}:damage:10 opponent
+grade=Borderline
 [/card]
 
 [card]

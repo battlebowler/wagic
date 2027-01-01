@@ -2072,6 +2072,97 @@ AACascade * AACascade::clone() const
     return NEW AACascade(*this);
 }
 
+//AADiscover (EOC): mirrors AACascade but digs to the first nonland with mana value <= N.
+AADiscover::AADiscover(GameObserver* observer, int _id, MTGCardInstance * _source, MTGCardInstance * _target, string nbcardsStr, ManaCost * _cost) :
+    ActivatedAbility(observer, _id, _source, _cost, 0),nbcardsStr(nbcardsStr)
+{
+    selectedCards.clear();
+    castingThis = NULL;
+}
+int AADiscover::resolve()
+{
+    Player * player = source->controller();
+    if (!player)
+        return 0;
+    WParsedInt threshold(nbcardsStr, NULL, source);
+    MTGLibrary * library = player->game->library;
+    MTGRemovedFromGame * exile = player->game->exile;
+    MTGCardInstance * viable = NULL;
+    bool found = false;
+    // Exile from the top until we hit a nonland with converted mana cost <= threshold.
+    while (library->nb_cards && !found)
+    {
+        viable = library->cards[library->nb_cards - 1];
+        if (!viable->isLand() && (viable->getManaCost()->getConvertedCost() <= threshold.getValue()))
+        {
+            viable = player->game->putInZone(viable, library, exile);
+            viable->isCascaded = true;
+            castingThis = viable;
+            found = true;
+        }
+        else
+        {
+            viable = player->game->putInZone(viable, library, exile);
+            viable->isCascaded = true;
+        }
+    }
+    // Put everything we exiled back on the bottom (same plumbing as cascade); the cheap card is
+    // then recast from there via the ->next chain. Order among the rest is engine-defined.
+    for (int j = 0; j < exile->nb_cards; j++)
+    {
+        if (exile->cards[j]->isCascaded)
+        {
+            MTGCardInstance * CardToPutBack = exile->cards[j];
+            CardToPutBack->isCascaded = false;
+            selectedCards.push_back(CardToPutBack);
+        }
+    }
+    if (selectedCards.size())
+    {
+        do
+        {
+            MTGCardInstance * toMove = selectedCards.back();
+            if (toMove)
+            {
+                MTGAbility * a = NEW AALibraryBottom(game, game->mLayers->actionLayer()->getMaxId(), source, toMove);
+                a->oneShot = 1;
+                a->resolve();
+                SAFE_DELETE(a);
+                selectedCards.pop_back();
+            }
+        } while (selectedCards.size());
+
+        if (castingThis)
+        {
+            while (castingThis->next)
+                castingThis = castingThis->next;
+            toCastCard(castingThis);
+        }
+    }
+    return 1;
+}
+void AADiscover::toCastCard(MTGCardInstance * thisCard)
+{
+    // "Cast it without paying its mana cost or put it into your hand" is simplified to the
+    // (may) free cast, matching cascade's plumbing; declining leaves it on the library bottom.
+    MTGAbility *ac = NEW AACastCard(game, game->mLayers->actionLayer()->getMaxId(), thisCard, thisCard,false,false,true,"","",false,false);
+    MayAbility *ma1 = NEW MayAbility(game, game->mLayers->actionLayer()->getMaxId(), ac->clone(), thisCard,false);
+    MTGAbility *ga1 = NEW GenericAddToGame(game, game->mLayers->actionLayer()->getMaxId(), thisCard,NULL,ma1->clone());
+    SAFE_DELETE(ac);
+    SAFE_DELETE(ma1);
+    ga1->resolve();
+    SAFE_DELETE(ga1);
+    return;
+}
+const string AADiscover::getMenuText()
+{
+    return "Discover";
+}
+AADiscover * AADiscover::clone() const
+{
+    return NEW AADiscover(*this);
+}
+
 //take extra turns or skip turns, values in the negitive will make you skip.
 AAModTurn::AAModTurn(GameObserver* observer, int _id, MTGCardInstance * card, Targetable * _target,string nbTurnStr, ManaCost * _cost, int who) :
     ActivatedAbilityTP(observer, _id, card, _target, _cost, who),nbTurnStr(nbTurnStr)
