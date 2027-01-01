@@ -742,3 +742,36 @@ momir/overcost.txt
 #AI Tests
 ########################
 ai/proliferate_simple.txt
+
+########################
+#Edge of Eternities (EOE)
+########################
+eoe_pcsanity.txt
+eoe_vanilla_damage.txt
+eoe_tapestry_doran.txt
+eoe_v_weftwalking.txt
+eoe_v_cerebral.txt
+eoe_v_uthros.txt
+eoe_z_tokenizer.txt
+eoe_z_counterizer.txt
+eoe_z_triggerizer.txt
+eoe_z_dualsunA.txt
+eoe_z_dualsunB.txt
+eoe_z_meltstrider.txt
+eoe_z_fellmill.txt
+eoe_z_quantum.txt
+eoe_q_quantum_gate.txt
+eoe_bio_on.txt
+eoe_bio_off.txt
+eoe_depressurize_a.txt
+eoe_depressurize_b.txt
+eoe_seedship_impact_a.txt
+eoe_seedship_impact_b.txt
+eoe_emergency_eject.txt
+eoe_edge_rover.txt
+eoe_orbital_plunge.txt
+eoe_susurian.txt
+eoe_gravpack.txt
+eoe_lithobraking.txt
+eoe_steelswarm.txt
+eoe_systems_override.txt

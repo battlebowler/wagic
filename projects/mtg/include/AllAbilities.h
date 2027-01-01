@@ -3934,11 +3934,37 @@ public:
             SAFE_DELETE(NewPow);
             SAFE_DELETE(NewTou);
         }
+        // MOONLIT (Moonlit Meditation): the first time this effect's controller would create one or more
+        // tokens on a turn, if they control a Moonlit aura, create copies of that aura's enchanted
+        // permanent instead of the specified token. Routed through the existing getCardById clone path.
+        int moonlitHostId = 0;
+        if (source && source->controller() && source->controller()->game->battlefield->hasAbility(Constants::MOONLIT))
+        {
+            Player * mlCtrl = source->controller();
+            bool firstTokenThisTurn = true; // no token has entered the controller's battlefield yet this turn
+            vector<MTGCardInstance *> & seen = mlCtrl->game->battlefield->cardsSeenThisTurn;
+            for (size_t s = 0; s < seen.size(); ++s)
+                if (seen[s] && seen[s]->isToken) { firstTokenThisTurn = false; break; }
+            if (firstTokenThisTurn)
+            {
+                for (int j = 0; j < mlCtrl->game->battlefield->nb_cards; ++j)
+                {
+                    MTGCardInstance * aura = mlCtrl->game->battlefield->cards[j];
+                    if (aura && aura->has(Constants::MOONLIT) && aura->target
+                        && aura->target->getId() != aura->getId() && aura->target->getMTGId() > 0)
+                    {
+                        moonlitHostId = aura->target->getMTGId();
+                        break;
+                    }
+                }
+            }
+        }
         for (int i = 0; i < Tokenizer(); ++i)
         {
-            if (tokenId)
+            int effTokenId = (moonlitHostId > 0) ? moonlitHostId : tokenId;
+            if (effTokenId)
             {
-                MTGCard * card = MTGCollection()->getCardById(tokenId);
+                MTGCard * card = MTGCollection()->getCardById(effTokenId);
                 setTokenOwner();
                 myToken = NEW MTGCardInstance(card, tokenReciever->game);
             }
@@ -5970,6 +5996,21 @@ public:
     int destroy();
     ADrawReplacer * clone() const;
     ~ADrawReplacer();
+};
+
+// Static "draw N extra" (batch) replacement, e.g. Quantum Riddler.
+// DSL: drawextra(extra,maxhand)  -- maxhand -1 = always; gates on controller's hand size.
+class ADrawExtra: public MTGAbility
+{
+public:
+    REDrawExtra * re;
+    int extra;
+    int maxHand;
+    ADrawExtra(GameObserver* observer, int id, MTGCardInstance * source, int extra = 1, int maxHand = -1);
+    int addToGame();
+    int destroy();
+    ADrawExtra * clone() const;
+    ~ADrawExtra();
 };
 /*
  Specific Classes

@@ -4185,6 +4185,42 @@ ADrawReplacer::~ADrawReplacer()
     SAFE_DELETE(re);
     SAFE_DELETE(replacer);
 }
+//static batch extra-draw replacement (Quantum Riddler)
+ADrawExtra::ADrawExtra(GameObserver* observer, int id, MTGCardInstance * source, int extra, int maxHand) :
+    MTGAbility(observer, id, source), re(NULL), extra(extra), maxHand(maxHand)
+{
+}
+
+int ADrawExtra::addToGame()
+{
+    SAFE_DELETE(re);
+    re = NEW REDrawExtra(this, source->controller(), extra, maxHand);
+    if (re)
+    {
+        game->replacementEffects->add(re);
+        return MTGAbility::addToGame();
+    }
+    return 0;
+}
+
+int ADrawExtra::destroy()
+{
+    game->replacementEffects->remove(re);
+    SAFE_DELETE(re);
+    return 1;
+}
+
+ADrawExtra * ADrawExtra::clone() const
+{
+    ADrawExtra * a = NEW ADrawExtra(*this);
+    a->re = NULL;
+    return a;
+}
+
+ADrawExtra::~ADrawExtra()
+{
+    SAFE_DELETE(re);
+}
 //Reset Damage on creatures
  AAResetDamage::AAResetDamage(GameObserver* observer, int id, MTGCardInstance * source, MTGCardInstance * _target, ManaCost * cost):
     ActivatedAbility(observer, id, source, cost, 0)
@@ -4311,6 +4347,15 @@ int AAFizzler::resolve()
         {
             source->counters->addCounter(1,1);
         }
+    }
+    // Unravel (EOE #83): "Counter target spell. If the amount of mana spent to cast that spell was less
+    // than its mana value, you draw a card." Evaluated here (before Fizzle) while the countered card's
+    // manaUsedToCast is still intact. This punishes cost-reduced casts, notably EOE warp casts.
+    if (source->getMTGId() == 9050083 && sCard && sCard->getManaCost() && source->controller())
+    {
+        ManaCost * spent = sCard->getManaCost()->getManaUsedToCast();
+        if (spent && spent->getConvertedCost() < sCard->getManaCost()->getConvertedCost())
+            stack->addDraw(source->controller(), 1);
     }
     stack->Fizzle(sTarget, source, fizzleMode);
     if(!source->storedCard)
@@ -4588,14 +4633,19 @@ int AADrawer::resolve()
     if (player)
     {
         WParsedInt numCards(nbcardsStr, NULL, source);
-        WEvent * e = NEW WEventDraw(player, numCards.getValue(),this);
+        int drawCount = numCards.getValue();
+        WEvent * e = NEW WEventDraw(player, drawCount,this);
         if(!noReplace)
         e = game->replacementEffects->replace(e);
         if(e)
         {
-            game->mLayers->stackLayer()->addDraw(player, numCards.getValue());
+            // Honor a replacement effect that changed how many cards to draw
+            // (e.g. Quantum Riddler's batch "+1"). When no RE touches it,
+            // ed->nb_cards == numCards.getValue(), so behavior is identical.
+            if (WEventDraw * ed = dynamic_cast<WEventDraw*>(e)) drawCount = ed->nb_cards;
+            game->mLayers->stackLayer()->addDraw(player, drawCount);
             game->mLayers->stackLayer()->resolve();
-            for(int i = numCards.getValue(); i > 0;i--)
+            for(int i = drawCount; i > 0;i--)
             {
                 player->drawCounter += 1;
                 if ((game->turn < 1) && game->getCurrentGamePhase() == MTG_PHASE_FIRSTMAIN
@@ -7305,7 +7355,20 @@ int IfThenAbility::resolve()
     MTGCardInstance * card = (MTGCardInstance*)source;
     AbilityFactory af(game);
     Targetable* aTarget = (Targetable*)target;
-    int checkCond = af.parseCastRestrictions(card,card->controller(),Cond);
+    // EOE: an "ontarget " prefix in the condition evaluates it against the TARGET card instead of
+    // the source spell (e.g. Dual-Sun Technique "if IT has a +1/+1 counter, draw a card"). Without
+    // the marker the condition is evaluated against the source exactly as before -> backward-compatible.
+    string condStr = Cond;
+    MTGCardInstance * condCard = card;
+    Player * condPlayer = card->controller();
+    size_t otPos = condStr.find("ontarget ");
+    if (otPos != string::npos)
+    {
+        condStr = condStr.substr(0, otPos) + condStr.substr(otPos + 9);
+        MTGCardInstance * tcard = dynamic_cast<MTGCardInstance*>(aTarget);
+        if (tcard) { condCard = tcard; condPlayer = tcard->controller(); }
+    }
+    int checkCond = af.parseCastRestrictions(condCard,condPlayer,condStr);
     if(Cond.find("cantargetcard(") != string::npos)
     {
         TargetChooser * condTc = NULL;

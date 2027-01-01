@@ -1094,7 +1094,56 @@ void WParsedInt::init(string s, Spell * spell, MTGCardInstance * card)
             }
         }
     }
-    else if (s.find("cardcountabil") != string::npos)//Count Total cards with specific ability
+    else //Continue parsing in another method to avoid compiler C1061 error.
+    {
+        extendedParse(s, spell, card);
+    }
+    if (intValue > 0)//dont divide by 0 the rest are valid.
+    {
+        if (halfup)
+        {
+            if (intValue % 2 == 1)
+                intValue++;
+            intValue = intValue / 2;
+        }
+        if (halfdown)
+            intValue = intValue / 2;
+
+        if (thirdup)
+        {
+            if (intValue % 3 > 0)
+                intValue = (intValue / 3) + 1;
+            else 
+                intValue = intValue / 3;
+        }
+        if (thirddown)
+            intValue = intValue / 3;
+    }
+    if (twice)
+        intValue = intValue * 2;
+    if (thrice)
+        intValue = intValue * 3;
+    if (fourtimes)
+        intValue = intValue * 4;
+    if (fivetimes)
+        intValue = intValue * 5;
+    if (intValue < 0)
+    {
+        //we remove "-" at the start and are parsing for real values.
+        //if we ended up with a value less than 0, then we return just 0
+        intValue = 0;
+    }
+    if (atLeastThreshold >= 0)//atleastN: collapse the count to a 0/1 condition
+        intValue = (intValue >= atLeastThreshold) ? 1 : 0;
+    if (exactlyThreshold >= 0)//exactlyN: collapse the count to a 0/1 condition (value == N)
+        intValue = (intValue == exactlyThreshold) ? 1 : 0;
+
+    intValue *= multiplier;
+}
+
+void WParsedInt::extendedParse(string s, Spell * spell, MTGCardInstance * card)
+{
+    if (s.find("cardcountabil") != string::npos)//Count Total cards with specific ability
     {
         intValue = 0;
         bool different_names = (s.find("diffcardcountabil")!=string::npos)?true:false;
@@ -1272,56 +1321,7 @@ void WParsedInt::init(string s, Spell * spell, MTGCardInstance * card)
     {
         intValue = (s == "pcycledcount")?card->controller()->cycledCount:card->controller()->opponent()->cycledCount;
     }
-    else //Continue parsing in another method to avoid compiler C1061 error.
-    {
-        extendedParse(s, spell, card);
-    }
-    if (intValue > 0)//dont divide by 0 the rest are valid.
-    {
-        if (halfup)
-        {
-            if (intValue % 2 == 1)
-                intValue++;
-            intValue = intValue / 2;
-        }
-        if (halfdown)
-            intValue = intValue / 2;
-
-        if (thirdup)
-        {
-            if (intValue % 3 > 0)
-                intValue = (intValue / 3) + 1;
-            else 
-                intValue = intValue / 3;
-        }
-        if (thirddown)
-            intValue = intValue / 3;
-    }
-    if (twice)
-        intValue = intValue * 2;
-    if (thrice)
-        intValue = intValue * 3;
-    if (fourtimes)
-        intValue = intValue * 4;
-    if (fivetimes)
-        intValue = intValue * 5;
-    if (intValue < 0)
-    {
-        //we remove "-" at the start and are parsing for real values.
-        //if we ended up with a value less than 0, then we return just 0
-        intValue = 0;
-    }
-    if (atLeastThreshold >= 0)//atleastN: collapse the count to a 0/1 condition
-        intValue = (intValue >= atLeastThreshold) ? 1 : 0;
-    if (exactlyThreshold >= 0)//exactlyN: collapse the count to a 0/1 condition (value == N)
-        intValue = (intValue == exactlyThreshold) ? 1 : 0;
-
-    intValue *= multiplier;
-}
-
-void WParsedInt::extendedParse(string s, Spell * spell, MTGCardInstance * card)
-{
-    if (s == "mybattlefieldcardtypes" || s == "oppbattlefieldcardtypes" || s == "allbattlefieldcardtypes")//Count number of card types on battlefield
+    else if (s == "mybattlefieldcardtypes" || s == "oppbattlefieldcardtypes" || s == "allbattlefieldcardtypes")//Count number of card types on battlefield
     {
         intValue = 0;
         int pc = 0, tc = 0, sc = 0, lc = 0, ic = 0, ec = 0, cc = 0, ac = 0;

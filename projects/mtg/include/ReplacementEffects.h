@@ -64,6 +64,23 @@ public:
     WEvent * replace(WEvent *e);
     ~REDrawReplacement();
 };
+// Batch-aware extra-draw replacement (e.g. Quantum Riddler: "if you would draw one
+// or more cards, you draw that many cards plus one instead", gated on hand size).
+// Unlike REDrawReplacement this does NOT replace the whole draw; it bumps the event's
+// card count by 'extra' once per draw event, so a 3-card draw becomes 3+extra, not doubled.
+class REDrawExtra: public ReplacementEffect
+{
+protected:
+    MTGAbility * source;
+    Player * drawer;
+    int extra;
+    int maxHand; // only applies while drawer's hand size <= maxHand; -1 means always
+public:
+    REDrawExtra(MTGAbility * _source, Player * _drawer, int _extra = 1, int _maxHand = -1);
+    WEvent * replace(WEvent *e);
+    ~REDrawExtra();
+};
+
 class ReplacementEffects
 {
 public:

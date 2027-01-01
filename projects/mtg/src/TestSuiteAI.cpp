@@ -118,6 +118,12 @@ int TestSuiteAI::Act(float)
 
     //Last bits of initialization require to be done here, after the first "update" call of the game
 
+    // player2ai mode: P2 (players[1]) runs the real AI brain so scripted tests can verify
+    // opponent-facing effects (edicts, ward, forced/modal choices). P0 stays scripted and
+    // keeps sole ownership of the action queue + assert timing.
+    if (suite->player2ai && observer->players[1] == this && playMode != MODE_AI)
+        playMode = MODE_AI;
+
     if (suite->currentAction == 0)
     {
         for (int i = 0; i < 2; ++ i)
@@ -131,6 +137,13 @@ int TestSuiteAI::Act(float)
         suite->timerLimit = SLOW_TEST; //TODO Remove this limitation when AI is not using a stupid timer anymore...
         AIPlayerBaka::Act(counter++);//dt);
     }
+
+    // The dedicated AI opponent must NOT pull from the shared scripted action queue
+    // (that belongs to the scripted P0, which also drives the assert). Return after acting.
+    // NOTE: if the game ever reaches P2's own turn, the scripted P0 never exhausts its queue,
+    // so the test will not assert — keep player2ai tests confined to P0's turn.
+    if (suite->player2ai && playMode == MODE_AI)
+        return 1;
     if (playMode == MODE_HUMAN)
     {
         observer->mLayers->CheckUserInput(0);
@@ -716,6 +729,7 @@ bool TestSuiteGame::load()
 {
     summoningSickness = 0;
     forceAbility = false;
+    player2ai = false;
     gameType = GAME_TYPE_CLASSIC;
 
     std::string s;
@@ -751,6 +765,11 @@ bool TestSuiteGame::load()
             if (s.find("aicalls ") == 0)
             {
                 aiMaxCalls = atoi(s.substr(8).c_str());
+                continue;
+            }
+            if (s.compare("player2ai") == 0)
+            {
+                player2ai = true;
                 continue;
             }
             if (s.compare("momir") == 0)

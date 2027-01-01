@@ -29,7 +29,10 @@ Mod by: Vitty85
 #define WAGIC_CORE_VERSION_STRING "core_" VERSION_STRINGIFY(WAGIC_RESOURCE_VERSION)
 #define WAGIC_RESOURCE_NAME     "Wagic-core-" VERSION_STRINGIFY(WAGIC_RESOURCE_VERSION) ".zip"
 #define WAGIC_RELEASE_NAME      "wagic-v" WAGIC_VERSION_STRING "-battlebowler"
-#define WAGIC_RESOURCE_URL      "https://github.com/battlebowler/wagic/releases/download/" WAGIC_RELEASE_NAME "/" WAGIC_RESOURCE_NAME
+/* Core pack is fetched from the repo's *latest* GitHub release (auto-redirects to the newest
+   non-draft, non-prerelease release that has this asset) so builds track new releases without
+   re-pinning the tag. Keep a Wagic-core-<ver>.zip asset on every release you publish as latest. */
+#define WAGIC_RESOURCE_URL      "https://github.com/battlebowler/wagic/releases/latest/download/" WAGIC_RESOURCE_NAME
 
 #endif
 

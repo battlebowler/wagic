@@ -271,7 +271,9 @@ const char* Constants::MTGBasicAbilities[] = {
     "canplayenchantmentlibrarytop", // May play enchantments from top
 	"affinitytwoalldeadcreatures", // Costs {2} less to cast for each creature that died this turn
 	"counterizer", // Loading Zone: doubles counters put on your creatures/Spacecraft/Planets
-	"triggerizer" // Starfield Vocalist / Panharmonicon: ETB-caused triggered abilities of your permanents trigger an additional time
+	"triggerizer", // Starfield Vocalist / Panharmonicon: ETB-caused triggered abilities of your permanents trigger an additional time
+	"bioengineer", // Bioengineered Future: your creatures enter with +1/+1 per land you played this turn
+	"moonlit" // Moonlit Meditation: first time controller would create tokens each turn, make copies of the enchanted permanent instead
 };
 
 map<string,int> Constants::MTGBasicAbilitiesMap;

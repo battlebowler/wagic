@@ -20,6 +20,7 @@ import net.lingala.zip4j.model.enums.CompressionMethod;
 import java.io.*;
 import java.net.URL;
 import java.net.HttpURLConnection;
+import java.net.URLEncoder;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.ArrayList;
@@ -166,6 +167,48 @@ public class ImgDownloader {
             JSONObject jsonObject = (JSONObject) jsonParser.parse(response.toString());
             return jsonObject;
         } catch(Exception e){
+            return null;
+        }
+    }
+
+    // --- Real-but-synthetic-id sets (e.g. the EOE import) --------------------------------------
+    // Sets imported into Wagic with synthetic ids (EOE numbers its 266 cards 9050001..9050266)
+    // have no Gatherer multiverseid, so cards/multiverse/<id> 404s and no art ever downloads.
+    // For such a set we resolve each card's art by EXACT NAME within its real Scryfall set code
+    // instead. To enable this for another imported set, add one line to scryfallSetCode(); every
+    // normal set returns null here and stays on the unchanged multiverseid path below, so their
+    // download behavior is byte-for-byte untouched.
+    public static String scryfallSetCode(String set) {
+        if (set == null) return null;
+        if (set.equalsIgnoreCase("EOE")) return "eoe";
+        return null;
+    }
+
+    // Resolve a card's Scryfall JSON by exact name within a set. Same return shape as
+    // findCardJsonById(), so the existing findCardImageUrl()/card_faces logic is reused unchanged.
+    public static JSONObject findCardJsonByNameAndSet(String name, String setcode) {
+        try {
+            if (name == null || setcode == null) return null;
+            String enc = URLEncoder.encode(name, "UTF-8").replace("+", "%20");
+            String apiUrl = "https://api.scryfall.com/cards/named?exact=" + enc + "&set=" + setcode;
+            URL url = new URL(apiUrl);
+            HttpURLConnection connection = (HttpURLConnection) url.openConnection();
+            connection.setRequestMethod("GET");
+            connection.setRequestProperty("User-Agent", "Wagic-ImageDownloader/1.0");
+            connection.setRequestProperty("Accept", "application/json");
+            BufferedReader reader = new BufferedReader(new InputStreamReader(connection.getInputStream()));
+            StringBuilder response = new StringBuilder();
+            String line;
+            while ((line = reader.readLine()) != null) {
+                response.append(line);
+            }
+            reader.close();
+            // api.scryfall.com asks for ~50-100ms between requests; be a good citizen.
+            try { Thread.sleep(100); } catch (InterruptedException ie) { }
+            JSONParser jsonParser = new JSONParser();
+            JSONObject jsonObject = (JSONObject) jsonParser.parse(response.toString());
+            return jsonObject;
+        } catch (Exception e) {
             return null;
         }
     }
@@ -3983,7 +4026,11 @@ public class ImgDownloader {
             if (fastDownloadCard(set, id, mappa.get(id), imgPath.getAbsolutePath(), thumbPath.getAbsolutePath(), ImgX, ImgY, ThumbX, ThumbY, Border, BorderThumb))
                 continue;
             String specialcardurl = getSpecialCardUrl(id, set);
-            JSONObject card = findCardJsonById(id);
+            // Synthetic-id sets (e.g. EOE) resolve art by name+set against their real Scryfall set;
+            // every normal set keeps the exact legacy multiverseid lookup (scryfallSetCode -> null).
+            String scode = scryfallSetCode(set);
+            JSONObject card = (scode != null) ? findCardJsonByNameAndSet(mappa.get(id), scode)
+                                              : findCardJsonById(id);
             if(specialcardurl.isEmpty() && card != null)
                 specialcardurl = findCardImageUrl(card, mappa.get(id), id, "large");
             if (!specialcardurl.isEmpty()) {
@@ -4090,7 +4137,7 @@ public class ImgDownloader {
                     res = mappa.get(id) + " - " + set + File.separator + "thumbnails" + File.separator + id + ".jpg\n" + res;
                     continue;
                 }
-                if(card != null && hasToken(id)) {
+                if(card != null && hasToken(id) && scode == null) {
                     String text = (String) card.get("oracle_text");
                     String nametoken = findTokenName(card, id, "Copy");
                     if (!nametoken.isEmpty() || (text != null && !text.isEmpty() && !text.trim().toLowerCase().contains("nontoken") && ((text.trim().toLowerCase().contains("investigate")) || (text.trim().toLowerCase().contains("create") && text.trim().toLowerCase().contains("token")) || (text.trim().toLowerCase().contains("put") && text.trim().toLowerCase().contains("token"))))) {

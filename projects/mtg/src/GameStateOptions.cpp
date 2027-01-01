@@ -509,7 +509,7 @@ void GameStateOptions::renderProfileCard(const ProfileRow & row, float x, float 
 {
     JRenderer * r = JRenderer::GetInstance();
     WFont * big = WResourceManager::Instance()->GetWFont(Fonts::MAGIC_FONT);
-    WFont * small = WResourceManager::Instance()->GetWFont(Fonts::OPTION_FONT);
+    WFont * smallFont = WResourceManager::Instance()->GetWFont(Fonts::OPTION_FONT); // not 'small': collides with the Windows rpcndr.h 'small' macro (=char) on the MSVC desktop build
 
     // Highlight the row of the profile that is currently the active user.
     bool active = (options[Options::ACTIVE_PROFILE].str == row.name);
@@ -534,9 +534,9 @@ void GameStateOptions::renderProfileCard(const ProfileRow & row, float x, float 
     big->SetScale(SCALE);
     big->SetColor(ARGB(255, 245, 245, 250));
     big->DrawString(row.name.c_str(), tx, y + 6, JGETEXT_LEFT);
-    small->SetScale(SCALE * 0.9f);
-    small->SetColor(ARGB(255, 178, 184, 196));
-    small->DrawString(row.stats.c_str(), tx, y + 8 + big->GetHeight(), JGETEXT_LEFT);
+    smallFont->SetScale(SCALE * 0.9f);
+    smallFont->SetColor(ARGB(255, 178, 184, 196));
+    smallFont->DrawString(row.stats.c_str(), tx, y + 8 + big->GetHeight(), JGETEXT_LEFT);
 
     // Theme preview image (right), with the theme name inside its top-right corner.
     sprintf(buf, "themes/%s/preview.png", row.theme.c_str());
@@ -553,15 +553,15 @@ void GameStateOptions::renderProfileCard(const ProfileRow & row, float x, float 
         float px = x + w - pvW - 8;
         float py = y + (h - pvH) / 2;
         r->RenderQuad(pv.get(), px, py, 0, s, s);
-        small->SetScale(SCALE * 0.8f);
+        smallFont->SetScale(SCALE * 0.8f);
         // Name inside the preview's top-right corner, with a 1px dark shadow so it stays readable
         // over whatever art the preview shows.
         const float lblX = px + pvW - 3.0f;
         const float lblY = py + 2.0f;
-        small->SetColor(ARGB(220, 0, 0, 0));
-        small->DrawString(row.theme.c_str(), lblX + 1.0f, lblY + 1.0f, JGETEXT_RIGHT);
-        small->SetColor(ARGB(255, 235, 240, 250));
-        small->DrawString(row.theme.c_str(), lblX, lblY, JGETEXT_RIGHT);
+        smallFont->SetColor(ARGB(220, 0, 0, 0));
+        smallFont->DrawString(row.theme.c_str(), lblX + 1.0f, lblY + 1.0f, JGETEXT_RIGHT);
+        smallFont->SetColor(ARGB(255, 235, 240, 250));
+        smallFont->DrawString(row.theme.c_str(), lblX, lblY, JGETEXT_RIGHT);
     }
 }
 

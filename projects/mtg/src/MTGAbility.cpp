@@ -2891,7 +2891,19 @@ MTGAbility * AbilityFactory::parseMagicLine(string s, int id, Spell * spell, MTG
         SAFE_DELETE(tc); //http://code.google.com/p/wagic/issues/detail?id=424
 
         size_t header = kThisKeywords[i].size();
-        size_t end = s.find(")", found + header);
+        // Find the ')' that BALANCES the keyword's opening '(' so nested parens in the
+        // condition survive (e.g. while(compare(pstormcount)~equalto~1)). A naive first-')'
+        // find truncates such a condition. Degenerates to the first ')' when nothing nests,
+        // so existing this()/thisforeach() usages (none of which nest parens) are unaffected.
+        size_t end = string::npos;
+        {
+            int parenDepth = 1;
+            for (size_t p = found + header; p < s.size(); ++p)
+            {
+                if (s[p] == '(') ++parenDepth;
+                else if (s[p] == ')') { if (--parenDepth == 0) { end = p; break; } }
+            }
+        }
         string s1;
         if (found == 0 || end != s.size() - 1)
         {
@@ -2911,7 +2923,11 @@ MTGAbility * AbilityFactory::parseMagicLine(string s, int id, Spell * spell, MTG
 
 
             }
-            else
+            else if (i != 2) // 'while(' (kThisKeywords index 2) evaluates its condition via
+                             // parseCastRestrictions (the restrictionCheck string), NOT a
+                             // ThisDescriptor, so don't build/require td for it (compare(...) etc.
+                             // are not ThisDescriptor types and would fail here). No stock card
+                             // uses while(, so this is additive.
             {
                 ThisDescriptorFactory tdf;
                 td = tdf.createThisDescriptor(observer, thisDescriptorString);
@@ -3170,6 +3186,24 @@ MTGAbility * AbilityFactory::parseMagicLine(string s, int id, Spell * spell, MTG
         if(a)
             return NEW ADrawReplacer(observer,id, card,a,true);
         return NULL;
+    }
+
+    //batch extra-draw replacement, e.g. Quantum Riddler: drawextra(1,1) = draw 1 extra while hand <= 1
+    found = s.find("drawextra(");
+    if (found != string::npos)
+    {
+        size_t end = s.find(")", found);
+        string inner = s.substr(found + 10, end - (found + 10));
+        int extra = 1, maxHand = -1;
+        size_t comma = inner.find(",");
+        if (comma != string::npos)
+        {
+            extra = atoi(inner.substr(0, comma).c_str());
+            maxHand = atoi(inner.substr(comma + 1).c_str());
+        }
+        else
+            extra = atoi(inner.c_str());
+        return NEW ADrawExtra(observer, id, card, extra, maxHand);
     }
 
     //replace draw with

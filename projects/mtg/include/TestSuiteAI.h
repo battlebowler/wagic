@@ -47,6 +47,7 @@ protected:
     GameType gameType;
     unsigned int seed;
     int aiMaxCalls;
+    bool player2ai; // when true, player 1 (P2) runs the real AI brain while P0 stays scripted — lets scripted tests verify opponent-facing effects (edicts, ward, forced/modal choices)
     TestSuiteState endState;
     TestSuiteState initState;
     TestSuiteActions actions;

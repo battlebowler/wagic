@@ -862,6 +862,31 @@ MTGCardInstance * MTGPlayerCards::putInZone(MTGCardInstance * card, MTGGameZone 
                 }
             }
         }
+
+        // BIOENGINEER (Bioengineered Future): a creature ENTERING the battlefield from another zone
+        // enters with an extra +1/+1 counter for each land that entered the battlefield under its
+        // controller's control this turn, when that controller has a permanent with the "bioengineer"
+        // ability. Placed AFTER the zone-change counter-erase above (which strips every non-perpetual
+        // counter on a zone change) so this counter survives entry, exactly as a normal "enters with
+        // counters" ability does (those add their counters later, post-putInZone, in addAbilities).
+        // Gated on hasAbility(BIOENGINEER): a pure no-op unless such a permanent is in play, so no
+        // existing card is affected. The noevent add keeps it safe to call mid zone-move.
+        for (int bi = 0; bi < 2; ++bi)
+        {
+            if (to == g->players[bi]->game->battlefield && copy && copy->counters && copy->isCreature()
+                && from != g->players[0]->game->battlefield && from != g->players[1]->game->battlefield
+                && g->players[bi]->game->battlefield->hasAbility(Constants::BIOENGINEER))
+            {
+                MTGGameZone * bf = g->players[bi]->game->battlefield;
+                int lands = 0;
+                for (size_t li = 0; li < bf->cardsSeenThisTurn.size(); li++)
+                    if (bf->cardsSeenThisTurn[li] && bf->cardsSeenThisTurn[li] != copy
+                        && bf->cardsSeenThisTurn[li]->hasType(Subtypes::TYPE_LAND))
+                        lands++;
+                for (int lc = 0; lc < lands; lc++)
+                    copy->counters->addCounter(1, 1, true);
+            }
+        }
     }
     if(inplaytoinplay)
     {

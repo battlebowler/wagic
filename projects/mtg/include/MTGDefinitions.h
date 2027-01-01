@@ -367,7 +367,9 @@ public:
         AFFINITYTWOALLDEADCREATURES = 238,
         COUNTERIZER = 239,//loading zone: doubles counters on your creatures/spacecraft/planets
         TRIGGERIZER = 240,//starfield vocalist/panharmonicon: ETB-caused triggers of your permanents fire an extra time
-        NB_BASIC_ABILITIES = 241,
+        BIOENGINEER = 241,//bioengineered future: creatures you control enter with +1/+1 per land you played this turn
+        MOONLIT = 242,//moonlit meditation: the first time its controller would create tokens each turn, make copies of the enchanted permanent instead
+        NB_BASIC_ABILITIES = 243,
 
         RARITY_S = 'S',   //Special Rarity
         RARITY_M = 'M',   //Mythics

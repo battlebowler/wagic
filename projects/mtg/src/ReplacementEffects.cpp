@@ -156,6 +156,27 @@ WEvent * REDrawReplacement::replace(WEvent *event)
 REDrawReplacement::~REDrawReplacement()
 {
 }
+////--extra-draw (batch +N) replacement-------------------
+REDrawExtra::REDrawExtra(MTGAbility * _source, Player * _drawer, int _extra, int _maxHand) :
+    source(_source), drawer(_drawer), extra(_extra), maxHand(_maxHand)
+{
+}
+
+WEvent * REDrawExtra::replace(WEvent *event)
+{
+    if (!event) return event;
+    WEventDraw * e = dynamic_cast<WEventDraw*> (event);
+    if (!e) return event;
+    if (drawer != e->player) return event;
+    if (e->nb_cards < 1) return event; // only "draw one or more"
+    if (maxHand >= 0 && e->player->game->hand->nb_cards > maxHand) return event;
+    e->nb_cards += extra; // batch bump, once per draw event; same pointer => no recursion
+    return event;
+}
+
+REDrawExtra::~REDrawExtra()
+{
+}
 //////////////////////////////////////////////
 ReplacementEffects::ReplacementEffects()
 {
