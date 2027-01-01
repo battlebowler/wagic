@@ -1,0 +1,28 @@
+#HARNESS-LIMITED (NOT in _tests.txt): Haliya, Guided by Light (id 9050019). Scripted faithfully
+#(enter-lifegain + end-step conditional draw + Warp), but NOT harness-verifiable:
+# - comma in name blocks name-based zone placement (use id 9050019),
+# - INJECTING via inplay: hangs (persistent @movedTo enter-trigger fires on inject),
+# - CASTING from hand does nothing on a plain click (Warp normal-vs-warp cost picker
+#   isn't driven by the harness; a vanilla creature cast by the same id-path works).
+#Kept for the record; see memory native-headless-testsuite (Warp-verification limits).
+[INIT]
+firstmain
+[PLAYER1]
+hand:9050019
+library:Island,Island
+manapool:{2}{W}
+life:20
+[PLAYER2]
+life:20
+[DO]
+9050019
+goto secondmain
+[ASSERT]
+secondmain
+[PLAYER1]
+inplay:*
+library:*,*
+life:21
+[PLAYER2]
+life:20
+[END]

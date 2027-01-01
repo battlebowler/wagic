@@ -1,0 +1,23 @@
+#FELL GRAVSHIP self-mill: cast Fell Gravship ({2}{B} Spacecraft) -> ETB mill 3 -> library 5->2, 3 Forests to GY. Return targets creature/spacecraft only (none in GY) -> no-op.
+[INIT]
+firstmain
+[PLAYER1]
+hand:Fell Gravship
+library:Forest,Forest,Forest,Forest,Forest
+manapool:{2}{B}
+life:20
+[PLAYER2]
+life:20
+[DO]
+Fell Gravship
+goto secondmain
+[ASSERT]
+secondmain
+[PLAYER1]
+inplay:Fell Gravship
+library:*,*
+graveyard:*,*,*
+life:20
+[PLAYER2]
+life:20
+[END]

@@ -1,0 +1,20 @@
+#stock Cruel Edict: target opponent sacrifices a creature (targetedplayer idiom)
+[INIT]
+firstmain
+[PLAYER1]
+hand:Cruel Edict
+manapool:{1}{B}
+library:Forest,Forest,Forest
+life:20
+[PLAYER2]
+inplay:Monoist Sentry,Cosmogoyf
+library:Forest,Forest,Forest
+life:20
+[DO]
+Cruel Edict
+goto secondmain
+[ASSERT]
+secondmain
+[PLAYER2]
+graveyard:*
+[END]

@@ -1,0 +1,23 @@
+#DIAG3: while(compare(pstormcount)~equalto~0) -> gate TRUE at start (pstorm=0). manapool {2}, 2 Chromes. If while/compare PARSES: #1 reduced {0}(pool stays 2), then pstorm=1 gate off, #2 {2}(pool->0). BOTH cast. If parse broken: #1 {2}, #2 can't -> only 1 casts.
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+inplay:Uthros Psionicist
+hand:Chrome Companion,Chrome Companion
+manapool:{2}
+life:20
+[PLAYER2]
+life:20
+[DO]
+Chrome Companion
+goto secondmain
+Chrome Companion
+goto secondmain
+[ASSERT]
+secondmain
+[PLAYER1]
+inplay:Uthros Psionicist,Chrome Companion,Chrome Companion
+life:20
+[PLAYER2]
+life:20
+[END]

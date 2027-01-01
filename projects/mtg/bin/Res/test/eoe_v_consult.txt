@@ -1,0 +1,21 @@
+#Consult diagnostic: give kicked cost {2}{U}{U}; observe cast behavior.
+[INIT]
+secondmain
+[PLAYER1]
+inplay:Island,Island
+hand:Consult the Star Charts
+library:Mountain,Forest,Plains
+manapool:{2}{U}{U}
+life:20
+[PLAYER2]
+life:20
+[DO]
+Consult the Star Charts
+goto secondmain
+[ASSERT]
+secondmain
+[PLAYER1]
+inplay:Island,Island
+graveyard:Consult the Star Charts
+hand:*,*
+[END]

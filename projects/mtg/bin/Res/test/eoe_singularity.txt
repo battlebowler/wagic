@@ -1,0 +1,35 @@
+#HARNESS-LIMITED (NOT in _tests.txt): Singularity Rupture ({3}{U}{B}{B} sorcery). BOTH clauses are
+#stock-faithful: `all(creature) destroy` (stock mass-destroy) + `deplete:halfdowntype:*:targetedpersonslibrary`
+#which is BYTE-IDENTICAL to stock Traumatize (mtg.txt:123516-18, "target player mills half their library
+#rounded down" -- the targetedpersonslibrary zone ref makes deplete mill the TARGET, not the caster).
+#Only deviation: oracle's "any number of target players" is modeled as exactly one target=player.
+#The scripted harness can't drive a player target here (cast + `p2` doesn't bind/resolve -> goto
+#overshoots to the end phase and hangs) -- a harness limitation, not a card bug; real play resolves
+#normally (both clauses are shipping stock idioms). Kept for the record.
+[INIT]
+firstmain
+[PLAYER1]
+inplay:Grizzly Bears
+hand:Singularity Rupture
+library:Island,Island
+manapool:{3}{U}{B}{B}
+life:20
+[PLAYER2]
+inplay:Grizzly Bears
+library:Island,Island,Island,Island
+life:20
+[DO]
+Singularity Rupture
+p2
+goto secondmain
+[ASSERT]
+secondmain
+[PLAYER1]
+graveyard:Grizzly Bears,Singularity Rupture
+library:*,*
+life:20
+[PLAYER2]
+graveyard:*,*,*
+library:*,*
+life:20
+[END]

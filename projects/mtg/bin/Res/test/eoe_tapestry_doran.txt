@@ -1,0 +1,24 @@
+#EOE Tapestry Warden -- Doran-style lord: sets each qualifying creature's power to its toughness.
+#Remnant Elemental is a 0/4 (static reach + a landfall trigger that can't fire here). With Tapestry
+#Warden on the battlefield, Remnant's power becomes its toughness (4), so attacking deals 4; without
+#the lord it would deal 0. Asserting P2 life 16 (20-4) proves the static lord effect is live.
+#Warden itself (3/4 -> 4/4) also qualifies but does not attack here, so only Remnant's 4 lands.
+#(Static/continuous effect, so unaffected by the TestSuite inject-time trigger artifact.)
+[INIT]
+COMBATATTACKERS
+[PLAYER1]
+inplay:Tapestry Warden,Remnant Elemental
+life:20
+[PLAYER2]
+life:20
+[DO]
+Remnant Elemental
+goto secondmain
+[ASSERT]
+secondmain
+[PLAYER1]
+inplay:Tapestry Warden,Remnant Elemental
+life:20
+[PLAYER2]
+life:16
+[END]

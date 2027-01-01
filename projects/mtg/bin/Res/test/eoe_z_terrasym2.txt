@@ -1,0 +1,24 @@
+#TERRASYMBIOSIS via ability-add: Terrasymbiosis + Lightstall in play; cast Atmospheric Greenhouse (ETB: +1/+1 on each my creature) -> Lightstall gets 1 counter -> draw 1. library 4->3.
+[INIT]
+firstmain
+[PLAYER1]
+inplay:Terrasymbiosis,Lightstall Inquisitor
+hand:Atmospheric Greenhouse
+library:Forest,Forest,Forest,Forest
+manapool:{4}{G}
+life:20
+[PLAYER2]
+life:20
+[DO]
+Atmospheric Greenhouse
+goto secondmain
+[ASSERT]
+secondmain
+[PLAYER1]
+inplay:Terrasymbiosis,Lightstall Inquisitor,Atmospheric Greenhouse
+library:Forest,Forest,Forest
+hand:*
+life:20
+[PLAYER2]
+life:20
+[END]

@@ -1,0 +1,23 @@
+#COUNTERIZER (Loading Zone): counters put on your creatures are doubled. Loading Zone + Lightstall Inquisitor (2/1, vigilance) in play; cast Atmospheric Greenhouse -> its ETB puts +1/+1 on each creature I control -> DOUBLED to +2/+2 -> Lightstall 4/3 attacks -> P2 20->16. (Without doubling: 3/2 -> P2 17.)
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+inplay:Loading Zone,Lightstall Inquisitor
+hand:Atmospheric Greenhouse
+manapool:{4}{G}
+life:20
+[PLAYER2]
+life:20
+[DO]
+Atmospheric Greenhouse
+goto combatattackers
+Lightstall Inquisitor
+goto secondmain
+[ASSERT]
+secondmain
+[PLAYER1]
+inplay:Loading Zone,Lightstall Inquisitor,Atmospheric Greenhouse
+life:20
+[PLAYER2]
+life:16
+[END]

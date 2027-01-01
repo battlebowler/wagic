@@ -1,0 +1,25 @@
+#EOC boot sanity: scripted comma-free EOC creatures load + are injectable (no gameplay)
+[INIT]
+secondmain
+[PLAYER1]
+inplay:Surge Conductor
+inplay:Patrolling Peacemaker
+inplay:Baloth Prime
+inplay:Horizon Explorer
+inplay:Scouring Swarm
+inplay:Grizzly Bears
+[PLAYER2]
+life:20
+[DO]
+[ASSERT]
+secondmain
+[PLAYER1]
+inplay:Surge Conductor
+inplay:Patrolling Peacemaker
+inplay:Baloth Prime
+inplay:Horizon Explorer
+inplay:Scouring Swarm
+inplay:Grizzly Bears
+[PLAYER2]
+life:20
+[END]

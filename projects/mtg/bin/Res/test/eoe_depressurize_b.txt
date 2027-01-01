@@ -1,0 +1,26 @@
+#Depressurize mode B (power 4 or more): -3/0 leaves power >= 1 -> NOT destroyed. P0 casts {1}{B} on a 4/4 (Gigastorm Titan, power 4). Cast, pick mode B (choice 1), click target, resolve. Gigastorm survives in play (now 1/4); only Depressurize goes to graveyard. Proves the power partition: >=4 is never destroyed.
+[INIT]
+firstmain
+[PLAYER1]
+inplay:Gigastorm Titan
+hand:Depressurize
+library:Island,Island
+manapool:{1}{B}
+life:20
+[PLAYER2]
+life:20
+[DO]
+Depressurize
+choice 1
+Gigastorm Titan
+goto secondmain
+[ASSERT]
+secondmain
+[PLAYER1]
+inplay:Gigastorm Titan
+graveyard:Depressurize
+library:*,*
+life:20
+[PLAYER2]
+life:20
+[END]

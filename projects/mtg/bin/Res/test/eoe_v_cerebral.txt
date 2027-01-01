@@ -1,0 +1,20 @@
+#Cerebral Download: surveil X=0 (controls no artifacts), then draw 3. hand 1->(cast)0->+3=3; instant to GY; lib 5-3=2.
+[INIT]
+secondmain
+[PLAYER1]
+hand:Cerebral Download
+library:Mountain,Mountain,Mountain,Mountain,Mountain
+manapool:{4}{U}
+life:20
+[PLAYER2]
+life:20
+[DO]
+Cerebral Download
+goto secondmain
+[ASSERT]
+secondmain
+[PLAYER1]
+hand:*,*,*
+graveyard:Cerebral Download
+library:*,*
+[END]

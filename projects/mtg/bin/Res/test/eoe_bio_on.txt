@@ -1,0 +1,26 @@
+#Bioengineered Future TRUE enters-with-counters replacement (0/0 survives). Bioengineered in play; play 1 Forest (from hand), then cast Broodguard Elite for X=0 (enters as 0/0). BIOENGINEER adds +1/+1 for the 1 land entered this turn AS it enters -> 1/1 -> survives state-based actions -> stays in play. (Library holds Islands so the 'Forest' action targets the hand copy, not a library one.)
+[INIT]
+firstmain
+[PLAYER1]
+inplay:Bioengineered Future
+hand:Forest,Broodguard Elite
+library:Island,Island
+manapool:{G}{G}
+life:20
+[PLAYER2]
+life:20
+[DO]
+Forest
+Broodguard Elite
+choice 0
+choice 0
+goto secondmain
+[ASSERT]
+secondmain
+[PLAYER1]
+inplay:Bioengineered Future,Forest,Broodguard Elite,*
+library:*,*
+life:20
+[PLAYER2]
+life:20
+[END]

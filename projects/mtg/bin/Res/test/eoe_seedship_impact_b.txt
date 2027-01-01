@@ -1,0 +1,25 @@
+#Seedship Impact mode B (MV>=3): destroy an MV>=3 enchantment (Loading Zone, MV4) -> destroyed, NO Lander. Cast, pick mode B (choice 1), target Loading Zone, resolve. Expect Loading Zone in graveyard and P0's battlefield EMPTY (no Lander, proving the Lander rides mode A only).
+[INIT]
+firstmain
+[PLAYER1]
+inplay:Loading Zone
+hand:Seedship Impact
+library:Island,Island
+manapool:{1}{G}
+life:20
+[PLAYER2]
+life:20
+[DO]
+Seedship Impact
+choice 1
+Loading Zone
+goto secondmain
+[ASSERT]
+secondmain
+[PLAYER1]
+graveyard:Seedship Impact,Loading Zone
+library:*,*
+life:20
+[PLAYER2]
+life:20
+[END]

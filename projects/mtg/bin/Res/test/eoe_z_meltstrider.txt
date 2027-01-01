@@ -1,0 +1,22 @@
+#MELTSTRIDER'S RESOLVE aura: cast {G} aura on own Lightstall; P2 has no creature so the ETB fight (up to one) no-ops and must NOT jam. Aura attaches -> inplay has Lightstall + aura.
+[INIT]
+firstmain
+[PLAYER1]
+inplay:Lightstall Inquisitor
+hand:Meltstrider's Resolve
+manapool:{G}
+life:20
+[PLAYER2]
+life:20
+[DO]
+Meltstrider's Resolve
+Lightstall Inquisitor
+goto secondmain
+[ASSERT]
+secondmain
+[PLAYER1]
+inplay:Lightstall Inquisitor,Meltstrider's Resolve
+life:20
+[PLAYER2]
+life:20
+[END]

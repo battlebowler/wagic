@@ -1,0 +1,26 @@
+#Susurian Voidborn: "Whenever this or another creature/artifact you control dies, target opponent loses 1 life and you gain 1." P0 has Susurian + Grizzly Bears; kill Grizzly Bears with Depressurize (mode A). Death -> P2 loses 1 (19), P0 gains 1 (21).
+[INIT]
+firstmain
+[PLAYER1]
+inplay:Susurian Voidborn,Grizzly Bears
+hand:Depressurize
+library:Island,Island
+manapool:{1}{B}
+life:20
+[PLAYER2]
+life:20
+[DO]
+Depressurize
+choice 0
+Grizzly Bears
+goto secondmain
+[ASSERT]
+secondmain
+[PLAYER1]
+inplay:Susurian Voidborn
+graveyard:Depressurize,Grizzly Bears
+library:*,*
+life:21
+[PLAYER2]
+life:19
+[END]

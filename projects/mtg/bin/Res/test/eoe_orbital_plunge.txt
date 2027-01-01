@@ -1,0 +1,25 @@
+#Orbital Plunge: "6 damage to target creature; if excess damage was dealt, create a Lander." Target a 2/2 (Grizzly Bears): 6 dmg -> 4 excess -> Lander created for caster; creature dies. Tests both that direct damage:6 populates excessdamage AND that the (now notaTarget) LANDER in an if-then doesn't hang. Cast {3}{R}, target Grizzly Bears, resolve.
+[INIT]
+firstmain
+[PLAYER1]
+inplay:Grizzly Bears
+hand:Orbital Plunge
+library:Island,Island
+manapool:{R}{R}{R}{R}
+life:20
+[PLAYER2]
+life:20
+[DO]
+Orbital Plunge
+Grizzly Bears
+goto secondmain
+[ASSERT]
+secondmain
+[PLAYER1]
+graveyard:Orbital Plunge,Grizzly Bears
+inplay:*
+library:*,*
+life:20
+[PLAYER2]
+life:20
+[END]

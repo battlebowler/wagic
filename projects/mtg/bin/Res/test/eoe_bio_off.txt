@@ -1,0 +1,26 @@
+#Bioengineered control (no enchantment): play 1 Forest (from hand), cast Broodguard Elite for X=0 -> enters as 0/0 -> dies to state-based actions -> graveyard (the played Forest stays in play). Proves eoe_bio_on's survival is from BIOENGINEER and that a bare 0/0 otherwise dies.
+[INIT]
+firstmain
+[PLAYER1]
+hand:Forest,Broodguard Elite
+library:Island,Island
+manapool:{G}{G}
+life:20
+[PLAYER2]
+life:20
+[DO]
+Forest
+Broodguard Elite
+choice 0
+choice 0
+goto secondmain
+[ASSERT]
+secondmain
+[PLAYER1]
+inplay:Forest
+graveyard:Broodguard Elite
+library:*,*
+life:20
+[PLAYER2]
+life:20
+[END]

@@ -1,0 +1,23 @@
+#Susurian bare-idiom edict, AI opponent (player2ai): P1 scripts cast; each opp sacs a nontoken creature. Expect P2 graveyard+1.
+player2ai
+[INIT]
+firstmain
+[PLAYER1]
+hand:Susurian Dirgecraft
+manapool:{4}{B}
+library:Forest,Forest,Forest
+life:20
+[PLAYER2]
+inplay:Monoist Sentry,Cosmogoyf
+library:Forest,Forest,Forest
+life:20
+[DO]
+Susurian Dirgecraft
+goto secondmain
+[ASSERT]
+secondmain
+[PLAYER1]
+inplay:Susurian Dirgecraft
+[PLAYER2]
+graveyard:*
+[END]

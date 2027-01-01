@@ -1,0 +1,21 @@
+#TRIGGERIZER (Starfield Vocalist): ETB-caused triggers of your permanents fire an extra time (Panharmonicon). Starfield Vocalist (triggerizer) + Weftstalker Ardent in play; cast Lightstall Inquisitor -> its ETB makes Weftstalker's "another creature enters -> 1 dmg to opp" fire TWICE -> P2 20->18. (Baseline eoe_weftstalker deals exactly 1 -> 19.)
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+inplay:Starfield Vocalist,Weftstalker Ardent
+hand:Lightstall Inquisitor
+manapool:{W}
+life:20
+[PLAYER2]
+life:20
+[DO]
+Lightstall Inquisitor
+goto secondmain
+[ASSERT]
+secondmain
+[PLAYER1]
+inplay:Starfield Vocalist,Weftstalker Ardent,Lightstall Inquisitor
+life:20
+[PLAYER2]
+life:18
+[END]

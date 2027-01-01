@@ -1,0 +1,26 @@
+#Gravpack Monoist (2/1 flying): "When this dies, create a tapped 2/2 colorless Robot artifact creature token." Kill it with Depressurize mode A (-3/0 -> power -1 -> destroyed). Death trigger -> a Robot token enters (asserted as * since tokens have no id).
+[INIT]
+firstmain
+[PLAYER1]
+inplay:Gravpack Monoist
+hand:Depressurize
+library:Island,Island
+manapool:{1}{B}
+life:20
+[PLAYER2]
+life:20
+[DO]
+Depressurize
+choice 0
+Gravpack Monoist
+goto secondmain
+[ASSERT]
+secondmain
+[PLAYER1]
+inplay:*
+graveyard:Depressurize,Gravpack Monoist
+library:*,*
+life:20
+[PLAYER2]
+life:20
+[END]

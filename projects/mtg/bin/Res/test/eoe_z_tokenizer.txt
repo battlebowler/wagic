@@ -1,0 +1,20 @@
+#TOKENIZER (Exalted Sunborn): tokens you create are doubled. Exalted (tokenizer=Parallel Lives keyword) + Eusocial Engineering in play; play Forest -> Eusocial landfall makes a Robot -> DOUBLED to 2 Robots. (Baseline eoe_eusocial makes exactly 1 Robot.)
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+inplay:Exalted Sunborn,Eusocial Engineering
+hand:Forest
+life:20
+[PLAYER2]
+life:20
+[DO]
+Forest
+goto secondmain
+[ASSERT]
+secondmain
+[PLAYER1]
+inplay:Exalted Sunborn,Eusocial Engineering,Forest,*,*
+life:20
+[PLAYER2]
+life:20
+[END]

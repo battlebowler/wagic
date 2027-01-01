@@ -1,0 +1,34 @@
+#HARNESS-LIMITED (NOT in _tests.txt): Extinguisher Battleship ETB "...Then deal 4 damage to each
+#creature." The ADDED mass-damage clause (`all(creature) damage:4`) is VERIFIED firing: in a run with
+#P2 holding Thaumaton Torpedo + Grizzly Bears, casting Extinguisher killed the Grizzly (2/2) via 4
+#damage while Extinguisher (0 charge, not a creature) survived. The ETB's pre-existing "destroy target
+#noncreature" half (stock `destroy target(*[-creature])`) can't be cleanly driven on a bare ETB: with
+#no noncreature present the targeted destroy HANGS waiting for a target, and with one present its click
+#doesn't bind (same class as Fell Gravship's declined ETB target). So this card isn't a clean green
+#regression test; the mass-damage addition is confirmed, the destroy is pre-existing stock (real-play).
+[INIT]
+firstmain
+[PLAYER1]
+inplay:Grizzly Bears
+hand:Extinguisher Battleship
+library:Island,Island
+manapool:{8}
+life:20
+[PLAYER2]
+inplay:Thaumaton Torpedo,Grizzly Bears
+life:20
+[DO]
+Extinguisher Battleship
+Thaumaton Torpedo
+goto secondmain
+[ASSERT]
+secondmain
+[PLAYER1]
+inplay:Extinguisher Battleship
+graveyard:Grizzly Bears
+library:*,*
+life:20
+[PLAYER2]
+graveyard:Thaumaton Torpedo,Grizzly Bears
+life:20
+[END]

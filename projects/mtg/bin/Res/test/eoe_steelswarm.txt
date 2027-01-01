@@ -1,0 +1,22 @@
+#Steelswarm Operator restricted-mana ability 2: "{T}: Add {U}{U}, spend only to activate artifact abilities" modeled (stock Automated Artificer) as `this(variable{type:artifact:mybattlefield}>0) {T}:add{U}{U}`. Steelswarm is itself an artifact on the battlefield -> the gate is satisfied; with an empty hand ability 1 (needs an artifact in a castable zone) is OFF, so tapping activates ability 2 -> {U}{U} in pool. Verifies the gated-mana mechanism parses AND fires (not silently dropped).
+[INIT]
+firstmain
+[PLAYER1]
+inplay:Steelswarm Operator
+library:Island,Island
+manapool:
+life:20
+[PLAYER2]
+life:20
+[DO]
+Steelswarm Operator
+[ASSERT]
+firstmain
+[PLAYER1]
+inplay:*
+library:*,*
+manapool:{U}{U}
+life:20
+[PLAYER2]
+life:20
+[END]

@@ -1,0 +1,27 @@
+#Edge Rover: "When this dies, EACH PLAYER creates a Lander." P0 has Edge Rover (2/2); kill it with the verified Depressurize (mode A: -3/0 -> power<=0 -> destroy, and Depressurize itself makes no Lander). Edge Rover's death should give P0 a Lander AND P2 a Lander. Cast Depressurize {1}{B}, choice 0, target Edge Rover, resolve.
+[INIT]
+firstmain
+[PLAYER1]
+inplay:Edge Rover
+hand:Depressurize
+library:Island,Island
+manapool:{1}{B}
+life:20
+[PLAYER2]
+life:20
+[DO]
+Depressurize
+choice 0
+Edge Rover
+goto secondmain
+[ASSERT]
+secondmain
+[PLAYER1]
+graveyard:Depressurize,Edge Rover
+inplay:*
+library:*,*
+life:20
+[PLAYER2]
+inplay:*
+life:20
+[END]

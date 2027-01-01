@@ -1,0 +1,24 @@
+#Quantum Riddler batch draw-replacement OFF (gate): cast Quantum with 2 other cards still in hand -> hand=2 (>1) when the ETB draw resolves -> NOT bumped -> draws exactly 1. library 3->2, hand 3.
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+hand:Quantum Riddler,Forest,Forest
+library:Lightstall Inquisitor,Forest,Forest
+manapool:{3}{U}{U}
+life:20
+[PLAYER2]
+life:20
+[DO]
+Quantum Riddler
+choice 0
+goto secondmain
+[ASSERT]
+secondmain
+[PLAYER1]
+inplay:Quantum Riddler
+hand:*,*,*
+library:*,*
+life:20
+[PLAYER2]
+life:20
+[END]

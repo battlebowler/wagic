@@ -1,0 +1,26 @@
+#DUAL-SUN case A (ontarget): cast Dockworker Drone (enters w/ +1/+1 counter), cast Dual-Sun (target= header, no choice 0), target Dockworker -> HAS counter -> DRAW. library 3->2.
+[INIT]
+firstmain
+[PLAYER1]
+hand:Dockworker Drone,Dual-Sun Technique
+library:Forest,Forest,Forest
+manapool:{W}{W}{W}{W}
+life:20
+[PLAYER2]
+life:20
+[DO]
+Dockworker Drone
+Dual-Sun Technique
+Dockworker Drone
+goto secondmain
+[ASSERT]
+secondmain
+[PLAYER1]
+inplay:Dockworker Drone
+graveyard:Dual-Sun Technique
+library:Forest,Forest
+hand:*
+life:20
+[PLAYER2]
+life:20
+[END]

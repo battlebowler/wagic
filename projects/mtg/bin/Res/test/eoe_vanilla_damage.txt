@@ -1,0 +1,22 @@
+#Harness correctness check with a combat-vanilla creature.
+#Gigastorm Titan is a 4/4; its only ability (affinity) is a CAST-cost reducer, irrelevant when
+#placed directly in play. Expect exactly 4 combat damage -> P2 life 20-4=16. If this passes but
+#War-Rager deals 3 instead of 2, the discrepancy is a real card bug, not a harness fault.
+[INIT]
+COMBATATTACKERS
+[PLAYER1]
+inplay:Gigastorm Titan
+life:20
+[PLAYER2]
+life:20
+[DO]
+Gigastorm Titan
+goto secondmain
+[ASSERT]
+secondmain
+[PLAYER1]
+inplay:Gigastorm Titan
+life:20
+[PLAYER2]
+life:16
+[END]

@@ -1,0 +1,24 @@
+#Quantum Riddler batch draw-replacement ON: ETB "draw a card" + static "while hand <=1, if you'd draw N draw N+1". Cast Quantum (choice 0 = normal cost) -> hand emptied to 0 (<=1) -> ETB draw is bumped to 2. library 3->1, hand 2.
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+hand:Quantum Riddler
+library:Lightstall Inquisitor,Forest,Forest
+manapool:{3}{U}{U}
+life:20
+[PLAYER2]
+life:20
+[DO]
+Quantum Riddler
+choice 0
+goto secondmain
+[ASSERT]
+secondmain
+[PLAYER1]
+inplay:Quantum Riddler
+hand:*,*
+library:*
+life:20
+[PLAYER2]
+life:20
+[END]

@@ -1,0 +1,3821 @@
+[meta]
+name=Edge of Eternities
+author=battlebowler
+orderindex=EOE
+year=2025-08-01
+total=266
+[/meta]
+
+# ============================================================================
+# Edge of Eternities (EOE) for Wagic. Card data from Scryfall (set "eoe").
+# IDs = 9050000 + collector number. Images (optional) go here as <id>.jpg
+# (200x285) + thumbnails/<id>.jpg (45x64).
+#
+# grade=Supported/Borderline load by default; grade=Unsupported cards are
+# SCAFFOLDS (correct stats + oracle text + engine-supported keywords, but their
+# rules text is not yet scripted) - they need auto= rules added, then a grade
+# bump. New EOE mechanics (Warp, Station, Spacecraft, Void, Planets) need engine
+# work and stay Unsupported until then.
+# ============================================================================
+
+[card]
+id=9050001
+name=Anticausal Vestige
+rarity=R
+mana={6}
+type=Creature
+subtype=Eldrazi
+power=7
+toughness=5
+abilities=canplayfromexile
+text=When this creature leaves the battlefield, draw a card, then you may put a permanent card with mana value less than or equal to the number of lands you control from your hand onto the battlefield tapped. -- Warp {4} (You may cast this card from your hand for its warp cost. Exile this creature at the beginning of the next end step, then you may cast it from exile on a later turn.)
+other={4} name(Warp)
+auto=@movedTo(this|graveyard) from(mybattlefield):draw:1
+auto=alternative transforms((,newability[@next end:moveto(exile) all(this)])) forever
+grade=Borderline
+[/card]
+
+[card]
+id=9050002
+name=Tezzeret, Cruel Captain
+rarity=M
+mana={3}
+type=Legendary Planeswalker
+subtype=Tezzeret
+text=Whenever an artifact you control enters, put a loyalty counter on Tezzeret. -- 0: Untap target artifact or creature. If it's an artifact creature, put a +1/+1 counter on it. -- −3: Search your library for an artifact card with mana value 1 or less, reveal it, put it into your hand, then shuffle. -- −7: You get an emblem with "At the beginning of combat on your turn, put three +1/+1 counters on target artifact you control. If it's not a creature, it becomes a 0/0 Robot artifact creature."
+auto=counter(0/0,4,loyalty)
+auto=@movedto(artifact|myBattlefield):counter(0/0,1,Loyalty) all(this)
+auto={C(0/0,0,Loyalty)}:name(0: Untap target artifact or creature) untap target(artifact,creature)
+auto={C(0/0,-3,Loyalty)}:name(-3: Search for an artifact) target(artifact[manacost<=1]|mylibrary) moveto(hand) && shuffle
+auto={C(0/0,-7,Loyalty)}:name(-7: Emblem) emblem transforms((,newability[@each my combatbegins:target(artifact creature|mybattlefield) counter(1/1,3)])) forever dontremove
+grade=Borderline
+[/card]
+
+[card]
+id=9050003
+name=All-Fates Stalker
+rarity=U
+mana={3}{W}
+type=Creature
+subtype=Drix Assassin
+power=2
+toughness=3
+abilities=canplayfromexile
+text=When this creature enters, exile up to one target non-Assassin creature until this creature leaves the battlefield. -- Warp {1}{W} (You may cast this card from your hand for its warp cost. Exile this creature at the beginning of the next end step, then you may cast it from exile on a later turn.)
+other={1}{W} name(Warp)
+auto=(blink)forsrc target(<upto:1>creature[-assassin]|battlefield)
+auto=alternative transforms((,newability[@next end:moveto(exile) all(this)])) forever
+grade=Borderline
+[/card]
+
+[card]
+id=9050004
+name=Astelli Reclaimer
+rarity=R
+mana={3}{W}{W}
+type=Creature
+subtype=Angel Warrior
+power=5
+toughness=4
+abilities=flying,canplayfromexile
+text=Flying -- When this creature enters, return target noncreature, nonland permanent card with mana value X or less from your graveyard to the battlefield, where X is the amount of mana spent to cast this creature. -- Warp {2}{W}
+other={2}{W} name(Warp)
+auto=@movedTo(this|mybattlefield):moveTo(mybattlefield) target(*[-creature;-land;-instant;-sorcery;manacost<=totmanaspent]|mygraveyard)
+auto=alternative transforms((,newability[@next end:moveto(exile) all(this)])) forever
+grade=Borderline
+[/card]
+
+[card]
+id=9050005
+name=Auxiliary Boosters
+rarity=C
+mana={4}{W}
+type=Artifact
+subtype=Equipment
+text=When this Equipment enters, create a 2/2 colorless Robot artifact creature token and attach this Equipment to it. -- Equipped creature gets +1/+2 and has flying. -- Equip {3} ({3}: Attach to target creature you control. Equip only as a sorcery.)
+auto={3}:equip
+auto=teach(creature) 1/2
+auto=teach(creature) flying
+auto=token(Robot^Artifact Creature Robot^2/2)
+grade=Borderline
+[/card]
+
+[card]
+id=9050006
+name=Banishing Light
+rarity=C
+mana={2}{W}
+type=Enchantment
+text=When this enchantment enters, exile target nonland permanent an opponent controls until this enchantment leaves the battlefield.
+auto=(blink)forsrc target(*[-land]|opponentbattlefield)
+grade=Borderline
+[/card]
+
+[card]
+id=9050007
+name=Beyond the Quiet
+rarity=R
+mana={3}{W}{W}
+type=Sorcery
+text=Exile all creatures and Spacecraft.
+auto=all(creature,spacecraft) moveTo(exile)
+grade=Borderline
+[/card]
+
+[card]
+id=9050008
+name=Brightspear Zealot
+rarity=C
+mana={2}{W}
+type=Creature
+subtype=Human Soldier
+power=2
+toughness=4
+abilities=vigilance
+text=Vigilance -- This creature gets +2/+0 as long as you've cast two or more spells this turn.
+auto=@movedto(*|mystack) restriction{thisturn(*|mystack)~equalto~1}:ueot 2/0
+grade=Borderline
+[/card]
+
+[card]
+id=9050009
+name=Cosmogrand Zenith
+rarity=M
+mana={2}{W}
+type=Creature
+subtype=Human Soldier
+power=2
+toughness=4
+text=Whenever you cast your second spell each turn, choose one — -- • Create two 1/1 white Human Soldier creature tokens. -- • Put a +1/+1 counter on each creature you control.
+auto=@movedto(*|mystack) restriction{thisturn(*|mystack)~equalto~1}:choice token(Human Soldier^Creature Human Soldier^1/1^white) *2 _ choice all(creature|mybattlefield) counter(1/1)
+grade=Borderline
+[/card]
+
+[card]
+id=9050010
+name=Dawnstrike Vanguard
+rarity=U
+mana={5}{W}
+type=Creature
+subtype=Human Knight
+power=4
+toughness=5
+abilities=lifelink
+text=Lifelink -- At the beginning of your end step, if you control two or more tapped creatures, put a +1/+1 counter on each creature you control other than this creature.
+auto=@my endofturn:if type(creature[tapped]|myBattlefield)~morethan~1 then all(creature|mybattlefield) counter(1/1) other
+grade=Borderline
+[/card]
+
+[card]
+id=9050011
+name=Dockworker Drone
+rarity=C
+mana={1}{W}
+type=Artifact Creature
+subtype=Robot
+power=1
+toughness=1
+text=This creature enters with a +1/+1 counter on it. -- When this creature dies, put its counters on target creature you control.
+auto=counter(1/1)
+auto=@movedTo(this|graveyard) from(battlefield):counter(1/1) target(creature|mybattlefield)
+grade=Borderline
+[/card]
+
+[card]
+id=9050012
+name=Dual-Sun Adepts
+rarity=U
+mana={2}{W}
+type=Creature
+subtype=Human Soldier
+power=2
+toughness=2
+abilities=double strike
+text=Double strike -- {5}: Creatures you control get +1/+1 until end of turn.
+auto={5}:all(creature|mybattlefield) 1/1 ueot
+grade=Borderline
+[/card]
+
+[card]
+id=9050013
+name=Dual-Sun Technique
+rarity=U
+mana={1}{W}
+type=Instant
+text=Target creature you control gains double strike until end of turn. If it has a +1/+1 counter on it, draw a card.
+target=creature|mybattlefield
+auto=double strike ueot
+auto=if ontarget compare(counter{1/1.1})~morethan~0 then draw:1 controller
+grade=Borderline
+[/card]
+
+[card]
+id=9050014
+name=Emergency Eject
+rarity=U
+mana={2}{W}
+type=Instant
+text=Destroy target nonland permanent. Its controller creates a Lander token. (It's an artifact with "{2}, {T}, Sacrifice this token: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle.")
+target=*[-land]|battlefield
+auto=destroy && ability$! token(Lander^Lander Artifact^0/0) and!( transforms((,newability[{2}{T}{S}:notaTarget(land[basic]|myLibrary) moveTo(myBattlefield)])) forever )!!$ targetcontroller
+grade=Borderline
+[/card]
+
+[card]
+id=9050015
+name=Exalted Sunborn
+rarity=M
+mana={3}{W}{W}
+type=Creature
+subtype=Angel Wizard
+power=4
+toughness=5
+abilities=flying,lifelink,tokenizer,canplayfromexile
+text=Flying, lifelink -- If one or more tokens would be created under your control, twice that many of those tokens are created instead. -- Warp {1}{W} (You may cast this card from your hand for its warp cost. Exile this creature at the beginning of the next end step, then you may cast it from exile on a later turn.)
+other={1}{W} name(Warp)
+auto=alternative transforms((,newability[@next end:moveto(exile) all(this)])) forever
+grade=Borderline
+[/card]
+
+[card]
+id=9050016
+name=Exosuit Savior
+rarity=C
+mana={2}{W}
+type=Creature
+subtype=Human Soldier
+power=2
+toughness=2
+abilities=flying
+text=Flying -- When this creature enters, return up to one other target permanent you control to its owner's hand.
+auto=may moveTo(myhand) target(<upto:1>other permanent|mybattlefield)
+grade=Borderline
+[/card]
+
+[card]
+id=9050017
+name=Flight-Deck Coordinator
+rarity=C
+mana={2}{W}
+type=Creature
+subtype=Human Soldier
+power=3
+toughness=3
+text=At the beginning of your end step, if you control two or more tapped creatures, you gain 2 life.
+auto=@my endofturn:if type(creature[tapped]|myBattlefield)~morethan~1 then life:2 controller
+grade=Borderline
+[/card]
+
+[card]
+id=9050018
+name=Focus Fire
+rarity=C
+mana={W}
+type=Instant
+text=Focus Fire deals X damage to target attacking or blocking creature, where X is 2 plus the number of creatures and/or Spacecraft you control.
+target=creature[attacking],creature[blocking]
+auto=damage:type:creature,spacecraft:mybattlefieldplus2
+grade=Borderline
+[/card]
+
+[card]
+id=9050019
+name=Haliya, Guided by Light
+rarity=R
+mana={2}{W}
+type=Legendary Creature
+subtype=Human Soldier
+power=3
+toughness=3
+abilities=canplayfromexile
+text=Whenever Haliya or another creature or artifact you control enters, you gain 1 life. -- At the beginning of your end step, draw a card if you've gained 3 or more life this turn. -- Warp {W} (You may cast this card from your hand for its warp cost. Exile this creature at the beginning of the next end step, then you may cast it from exile on a later turn.)
+other={W} name(Warp)
+auto=@movedTo(creature,artifact|mybattlefield):life:1 controller
+auto=@my end restriction{compare(lifegain)~morethan~2}:draw:1 controller
+auto=alternative transforms((,newability[@next end:moveto(exile) all(this)])) forever
+grade=Borderline
+[/card]
+
+[card]
+id=9050020
+name=Hardlight Containment
+rarity=R
+mana={W}
+type=Enchantment
+subtype=Aura
+text=Enchant artifact you control -- When this Aura enters, exile target creature an opponent controls until this Aura leaves the battlefield. -- Enchanted permanent has ward {1}.
+auto=(blink)forsrc target(creature|opponentbattlefield)
+grade=Borderline
+[/card]
+
+[card]
+id=9050021
+name=Honor
+rarity=U
+mana={W}
+type=Sorcery
+text=Put a +1/+1 counter on target creature. -- Draw a card.
+target=creature
+auto=counter(1/1)
+auto=draw:1
+grade=Supported
+[/card]
+
+[card]
+id=9050022
+name=Honored Knight-Captain
+rarity=U
+mana={1}{W}
+type=Creature
+subtype=Human Advisor Knight
+power=1
+toughness=1
+text=When this creature enters, create a 1/1 white Human Soldier creature token. -- {4}{W}{W}, Sacrifice this creature: Search your library for an Equipment card, put it onto the battlefield, then shuffle.
+auto=token(Human Soldier,creature human soldier,1/1,white)
+auto={4}{W}{W}{S}:name(Search for an Equipment) target(equipment|mylibrary) moveTo(mybattlefield) && shuffle assorcery
+grade=Borderline
+[/card]
+
+[card]
+id=9050023
+name=Knight Luminary
+rarity=C
+mana={3}{W}
+type=Creature
+subtype=Human Knight
+power=3
+toughness=2
+abilities=canplayfromexile
+text=When this creature enters, create a 1/1 white Human Soldier creature token. -- Warp {1}{W} (You may cast this card from your hand for its warp cost. Exile this creature at the beginning of the next end step, then you may cast it from exile on a later turn.)
+other={1}{W} name(Warp)
+auto=token(Human Soldier^Creature Human Soldier^1/1^white)
+auto=alternative transforms((,newability[@next end:moveto(exile) all(this)])) forever
+grade=Borderline
+[/card]
+
+[card]
+id=9050024
+name=Lightstall Inquisitor
+rarity=R
+mana={W}
+type=Creature
+subtype=Angel Wizard
+power=2
+toughness=1
+abilities=vigilance
+text=Vigilance -- When this creature enters, each opponent exiles a card from their hand and may play that card for as long as it remains exiled. Each spell cast this way costs {1} more to cast. Each land played this way enters tapped.
+auto=@movedTo(this|mybattlefield):ability$!moveTo(exile) target(*|myhand) and!( transforms((,newability[canplayfromexile forever])) forever )!$ opponent
+grade=Borderline
+[/card]
+
+[card]
+id=9050025
+name=Lumen-Class Frigate
+rarity=R
+mana={1}{W}
+type=Artifact
+subtype=Spacecraft
+power=3
+toughness=5
+abilities=flying,lifelink
+text=Station (Tap another creature you control: Put charge counters equal to its power on this Spacecraft. Station only as a sorcery. It's an artifact creature at 12+.) -- 2+ | Other creatures you control get +1/+1. -- 12+ | Flying, lifelink
+auto={T(other creature|mybattlefield)}:counter(0/0,storedpower,Charge) assorcery
+auto=this(counter{0/0.1.Charge}>=12) becomes(Artifact Creature)
+auto=this(counter{0/0.1.Charge}>=2) lord(creature|mybattlefield) 1/1 other
+grade=Borderline
+[/card]
+
+[card]
+id=9050026
+name=Luxknight Breacher
+rarity=C
+mana={3}{W}
+type=Creature
+subtype=Human Knight
+power=2
+toughness=2
+text=This creature enters with a +1/+1 counter on it for each other creature and/or artifact you control.
+auto=foreach(creature,artifact|mybattlefield) counter(1/1) other
+grade=Borderline
+[/card]
+
+[card]
+id=9050027
+name=Pinnacle Starcage
+rarity=R
+mana={1}{W}{W}
+type=Artifact
+text=When this artifact enters, exile all artifacts and creatures with mana value 2 or less until this artifact leaves the battlefield. -- {6}{W}{W}: Put each card exiled with this artifact into its owner's graveyard, then create a 2/2 colorless Robot artifact creature token for each card put into a graveyard this way. Sacrifice this artifact.
+auto=all(creature[manacost<=2],artifact[manacost<=2]) moveTo(exile)
+auto={6}{W}{W}:token(Robot^Artifact Creature Robot^2/2)
+grade=Borderline
+[/card]
+
+[card]
+id=9050028
+name=Pulsar Squadron Ace
+rarity=U
+mana={1}{W}
+type=Creature
+subtype=Human Pilot
+power=1
+toughness=2
+text=When this creature enters, look at the top five cards of your library. You may reveal a Spacecraft card from among them and put it into your hand. Put the rest on the bottom of your library in a random order. If you didn't put a card into your hand this way, put a +1/+1 counter on this creature.
+auto=@movedTo(this|mybattlefield):reveal:5 optionone name(Take a Spacecraft to hand) target(<upto:1>spacecraft|reveal) moveto(hand) optiononeend optiontwo name(Take none: +1/+1 counter on this) all(*|reveal) bottomoflibrary counter(1/1) optiontwoend revealend
+grade=Borderline
+[/card]
+
+[card]
+id=9050029
+name=Radiant Strike
+rarity=C
+mana={3}{W}
+type=Instant
+text=Destroy target artifact or tapped creature. You gain 3 life.
+target=artifact,creature[tapped]
+auto=destroy
+auto=life:3 controller
+grade=Borderline
+[/card]
+
+[card]
+id=9050030
+name=Rayblade Trooper
+rarity=U
+mana={2}{W}
+type=Creature
+subtype=Human Soldier
+power=2
+toughness=2
+abilities=canplayfromexile
+text=When this creature enters, put a +1/+1 counter on target creature you control. -- Whenever a nontoken creature you control with a +1/+1 counter on it dies, create a 1/1 white Human Soldier creature token. -- Warp {1}{W} (You may cast this card from your hand for its warp cost. Exile this creature at the beginning of the next end step, then you may cast it from exile on a later turn.)
+other={1}{W} name(Warp)
+auto=counter(1/1) target(creature|mybattlefield)
+auto=@movedTo(creature[counter{1/1.1};-token]|graveyard) from(mybattlefield):token(Human Soldier^Creature Human Soldier^1/1^white)
+auto=alternative transforms((,newability[@next end:moveto(exile) all(this)])) forever
+grade=Borderline
+[/card]
+
+[card]
+id=9050031
+name=Reroute Systems
+rarity=U
+mana={W}
+type=Instant
+text=Choose one — -- • Target artifact or creature gains indestructible until end of turn. (Damage and effects that say "destroy" don't destroy it.) -- • Reroute Systems deals 2 damage to target tapped creature.
+auto=choice indestructible target(artifact,creature)
+auto=choice damage:2 target(creature[tapped])
+grade=Borderline
+[/card]
+
+[card]
+id=9050032
+name=Rescue Skiff
+rarity=U
+mana={5}{W}
+type=Artifact
+subtype=Spacecraft
+power=5
+toughness=6
+abilities=flying
+text=When this Spacecraft enters, return target creature or enchantment card from your graveyard to the battlefield. -- Station (Tap another creature you control: Put charge counters equal to its power on this Spacecraft. Station only as a sorcery. It's an artifact creature at 10+.) -- 10+ | Flying
+auto=moveTo(mybattlefield) target(creature,enchantment|mygraveyard)
+auto={T(other creature|mybattlefield)}:counter(0/0,storedpower,Charge) assorcery
+auto=this(counter{0/0.1.Charge}>=10) becomes(Artifact Creature)
+grade=Borderline
+[/card]
+
+[card]
+id=9050033
+name=Scout for Survivors
+rarity=U
+mana={2}{W}
+type=Sorcery
+text=Return up to three target creature cards with total mana value 3 or less from your graveyard to the battlefield. Put a +1/+1 counter on each of them.
+auto=moveTo(mybattlefield) target(<3>creature[manacost<=3]|mygraveyard) and!( counter(1/1) )!
+grade=Borderline
+[/card]
+
+[card]
+id=9050034
+name=Seam Rip
+rarity=U
+mana={W}
+type=Enchantment
+text=When this enchantment enters, exile target nonland permanent an opponent controls with mana value 2 or less until this enchantment leaves the battlefield.
+auto=(blink)forsrc target(*[-land;manacost<=2]|opponentbattlefield)
+grade=Borderline
+[/card]
+
+[card]
+id=9050035
+name=The Seriema
+rarity=R
+mana={1}{W}{W}
+type=Legendary Artifact
+subtype=Spacecraft
+power=5
+toughness=5
+abilities=flying
+text=When The Seriema enters, search your library for a legendary creature card, reveal it, put it into your hand, then shuffle. -- Station (Tap another creature you control: Put charge counters equal to its power on this Spacecraft. Station only as a sorcery. It's an artifact creature at 7+.) -- 7+ | Flying -- Other tapped legendary creatures you control have indestructible.
+auto=moveTo(myhand) target(creature[legendary]|mylibrary)
+auto=lord(creature[legendary;tapped]|mybattlefield) indestructible other
+auto={T(other creature|mybattlefield)}:counter(0/0,storedpower,Charge) assorcery
+auto=this(counter{0/0.1.Charge}>=7) becomes(Artifact Creature)
+grade=Borderline
+[/card]
+
+[card]
+id=9050036
+name=Squire's Lightblade
+rarity=C
+mana={W}
+type=Artifact
+subtype=Equipment
+abilities=flash
+text=Flash -- When this Equipment enters, attach it to target creature you control. That creature gains first strike until end of turn. -- Equipped creature gets +1/+0. -- Equip {3}
+auto={3}:equip
+auto=teach(creature) 1/0
+auto=teach(creature) first strike
+auto=attach
+grade=Borderline
+[/card]
+
+[card]
+id=9050037
+name=Starfield Shepherd
+rarity=U
+mana={3}{W}{W}
+type=Creature
+subtype=Angel
+power=3
+toughness=2
+abilities=flying,canplayfromexile
+text=Flying -- When this creature enters, search your library for a basic Plains card or a creature card with mana value 1 or less, reveal it, put it into your hand, then shuffle. -- Warp {1}{W} (You may cast this card from your hand for its warp cost. Exile this creature at the beginning of the next end step, then you may cast it from exile on a later turn.)
+other={1}{W} name(Warp)
+auto=moveTo(myhand) target(plains,creature[manacost<=1]|mylibrary)
+auto=alternative transforms((,newability[@next end:moveto(exile) all(this)])) forever
+grade=Borderline
+[/card]
+
+[card]
+id=9050038
+name=Starfighter Pilot
+rarity=C
+mana={1}{W}
+type=Creature
+subtype=Human Pilot
+power=2
+toughness=2
+text=Whenever this creature becomes tapped, surveil 1. (Look at the top card of your library. You may put it into your graveyard.)
+auto=@tapped(this):_SURVEIL1_
+grade=Borderline
+[/card]
+
+[card]
+id=9050039
+name=Starport Security
+rarity=C
+mana={W}
+type=Artifact Creature
+subtype=Robot Soldier
+power=1
+toughness=1
+text={3}{W}, {T}: Tap another target creature. This ability costs {2} less to activate if you control a creature with a +1/+1 counter on it.
+auto={3}{W}{T}:tap target(other creature) reducecost({2}|atleast1type:creature[counter{1/1.1}])
+grade=Borderline
+[/card]
+
+[card]
+id=9050040
+name=Sunstar Chaplain
+rarity=R
+mana={1}{W}
+type=Creature
+subtype=Human Cleric
+power=3
+toughness=2
+text=At the beginning of your end step, if you control two or more tapped creatures, put a +1/+1 counter on target creature you control. -- {2}, Remove a +1/+1 counter from a creature you control: Tap target artifact or creature.
+auto=@my endofturn:if type(creature[tapped]|myBattlefield)~morethan~1 then counter(1/1) target(creature|mybattlefield)
+auto={2}{C(1/1,-1)}:tap target(artifact,creature)
+grade=Borderline
+[/card]
+
+[card]
+id=9050041
+name=Sunstar Expansionist
+rarity=U
+mana={1}{W}
+type=Creature
+subtype=Human Knight
+power=2
+toughness=3
+text=When this creature enters, if an opponent controls more lands than you, create a Lander token. (It's an artifact with "{2}, {T}, Sacrifice this token: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle.") -- Landfall — Whenever a land you control enters, this creature gets +1/+0 until end of turn.
+auto=if type(land|opponentbattlefield)~morethan~type(land|mybattlefield) then token(Lander^Lander Artifact^0/0) and!( transforms((,newability[{2}{T}{S}:notaTarget(land[basic]|myLibrary) moveTo(myBattlefield)])) forever )!
+auto=@movedTo(land|mybattlefield):ueot 1/0
+grade=Borderline
+[/card]
+
+[card]
+id=9050042
+name=Sunstar Lightsmith
+rarity=U
+mana={3}{W}
+type=Creature
+subtype=Human Artificer
+power=3
+toughness=3
+text=Whenever you cast your second spell each turn, put a +1/+1 counter on this creature and draw a card.
+auto=@movedto(*|mystack) restriction{thisturn(*|mystack)~equalto~1}:counter(1/1) && draw:1 controller
+grade=Borderline
+[/card]
+
+[card]
+id=9050043
+name=Wedgelight Rammer
+rarity=U
+mana={3}{W}
+type=Artifact
+subtype=Spacecraft
+power=3
+toughness=4
+abilities=flying,first strike
+text=When this Spacecraft enters, create a 2/2 colorless Robot artifact creature token. -- Station (Tap another creature you control: Put charge counters equal to its power on this Spacecraft. Station only as a sorcery. It's an artifact creature at 9+.) -- 9+ | Flying, first strike
+auto=token(Robot^Artifact Creature Robot^2/2)
+auto={T(other creature|mybattlefield)}:counter(0/0,storedpower,Charge) assorcery
+auto=this(counter{0/0.1.Charge}>=9) becomes(Artifact Creature)
+grade=Borderline
+[/card]
+
+[card]
+id=9050044
+name=Weftblade Enhancer
+rarity=C
+mana={5}{W}
+type=Creature
+subtype=Drix Artificer
+power=3
+toughness=4
+abilities=canplayfromexile
+text=When this creature enters, put a +1/+1 counter on each of up to two target creatures. -- Warp {2}{W} (You may cast this card from your hand for its warp cost. Exile this creature at the beginning of the next end step, then you may cast it from exile on a later turn.)
+other={2}{W} name(Warp)
+auto=counter(1/1) target(<upto:2>creature)
+auto=alternative transforms((,newability[@next end:moveto(exile) all(this)])) forever
+grade=Borderline
+[/card]
+
+[card]
+id=9050045
+name=Zealous Display
+rarity=C
+mana={2}{W}
+type=Instant
+text=Creatures you control get +2/+0 until end of turn. If it's not your turn, untap those creatures.
+auto=all(creature|mybattlefield) 2/0 ueot
+auto=if compare(opponentturn)~morethan~0 then all(creature|mybattlefield) untap
+grade=Borderline
+[/card]
+
+[card]
+id=9050046
+name=Annul
+rarity=U
+mana={U}
+type=Instant
+text=Counter target artifact or enchantment spell.
+target=artifact,enchantment|stack
+auto=fizzle
+grade=Supported
+[/card]
+
+[card]
+id=9050047
+name=Atomic Microsizer
+rarity=U
+mana={U}
+type=Artifact
+subtype=Equipment
+text=Equipped creature gets +1/+0. -- Whenever equipped creature attacks, choose up to one target creature. That creature can't be blocked this turn and has base power and toughness 1/1 until end of turn. -- Equip {2}
+auto={2}:equip
+auto=teach(creature) 1/0
+auto=@combat(attacking) source(mytgt):may target(<upto:1>creature) becomes(,1/1,unblockable) ueot
+grade=Borderline
+[/card]
+
+[card]
+id=9050048
+name=Cerebral Download
+rarity=U
+mana={4}{U}
+type=Instant
+text=Surveil X, where X is the number of artifacts you control. Then draw three cards. (To surveil X, look at the top X cards of your library, then put any number of them into your graveyard and the rest on top of your library in any order.)
+auto=reveal:cardcounttypeArtifact optionone name(Put into graveyard) target(<anyamount>*|reveal) moveto(mygraveyard) optiononeend optiontwo name(Keep on top) all(*|reveal) moveto(mylibrary) optiontwoend revealend surveil
+auto=draw:3 controller
+grade=Borderline
+[/card]
+
+[card]
+id=9050049
+name=Cloudsculpt Technician
+rarity=C
+mana={2}{U}
+type=Creature
+subtype=Jellyfish Artificer
+power=1
+toughness=4
+abilities=flying
+text=Flying -- As long as you control an artifact, this creature gets +1/+0.
+auto=aslongas(artifact|mybattlefield) 1/0
+grade=Borderline
+[/card]
+
+[card]
+id=9050050
+name=Codecracker Hound
+rarity=U
+mana={2}{U}
+type=Creature
+subtype=Dog
+power=2
+toughness=1
+abilities=canplayfromexile
+text=When this creature enters, look at the top two cards of your library. Put one into your hand and the other into your graveyard. -- Warp {2}{U} (You may cast this card from your hand for its warp cost. Exile this creature at the beginning of the next end step, then you may cast it from exile on a later turn.)
+other={2}{U} name(Warp)
+auto=@movedTo(this|mybattlefield):reveal:2 optionone name(To hand) target(<upto:1>*|reveal) moveto(hand) optiononeend optiontwo name(Rest to graveyard) all(*|reveal) moveto(graveyard) optiontwoend revealend
+auto=alternative transforms((,newability[@next end:moveto(exile) all(this)])) forever
+grade=Borderline
+[/card]
+
+[card]
+id=9050051
+name=Consult the Star Charts
+rarity=R
+mana={1}{U} kicker {1}{U}
+type=Instant
+text=Kicker {1}{U} (You may pay an additional {1}{U} as you cast this spell.) -- Look at the top X cards of your library, where X is the number of lands you control. Put one of those cards into your hand. If this spell was kicked, put two of those cards into your hand instead. Put the rest on the bottom of your library in a random order.
+auto=ifnot paid(kicker) then reveal:cardcounttypeLand optionone name(Put one in hand) target(<upto:1>*|reveal) moveto(hand) optiononeend optiontwo name(Rest to bottom) all(*|reveal) bottomoflibrary optiontwoend revealend else reveal:cardcounttypeLand optionone name(Put two in hand) target(<upto:2>*|reveal) moveto(hand) optiononeend optiontwo name(Rest to bottom) all(*|reveal) bottomoflibrary optiontwoend revealend
+grade=Borderline
+[/card]
+
+[card]
+id=9050052
+name=Cryogen Relic
+rarity=C
+mana={1}{U}
+type=Artifact
+text=When this artifact enters or leaves the battlefield, draw a card. -- {1}{U}, Sacrifice this artifact: Put a stun counter on up to one target tapped creature. (If a permanent with a stun counter would become untapped, remove one from it instead.)
+auto=draw:1
+auto=@movedTo(this|graveyard) from(battlefield):draw:1
+auto={1}{U}{S}:may counter(0/0,1,stun) target(creature[tapped]|battlefield)
+grade=Borderline
+[/card]
+
+[card]
+id=9050053
+name=Cryoshatter
+rarity=C
+mana={U}
+type=Enchantment
+subtype=Aura
+text=Enchant creature -- Enchanted creature gets -5/-0. -- When enchanted creature becomes tapped or is dealt damage, destroy it.
+target=creature
+auto=-5/0
+auto=teach(creature) transforms((,newability[@tapped(this):name(Cryoshatter) destroy],newability[@damaged(this):name(Cryoshatter) destroy]))
+grade=Borderline
+[/card]
+
+[card]
+id=9050054
+name=Desculpting Blast
+rarity=U
+mana={1}{U}
+type=Instant
+text=Return target nonland permanent to its owner's hand. If it was attacking, create a 1/1 colorless Drone artifact creature token with flying and "This token can block only creatures with flying."
+auto=choice name(Return target nonland permanent) moveTo(hand) target(*[-land])
+auto=choice name(Return an attacking creature and create a flying Drone) moveTo(hand) target(creature[attacking]) && token(Drone,Artifact Creature Drone,1/1,flying)
+grade=Borderline
+[/card]
+
+[card]
+id=9050055
+name=Divert Disaster
+rarity=C
+mana={1}{U}
+type=Instant
+text=Counter target spell unless its controller pays {2}. If they do, you create a Lander token. (It's an artifact with "{2}, {T}, Sacrifice this token: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle.")
+target=*|stack
+auto=transforms((,newability[pay[[{2}]] name(pay 2 mana) counter(0/0.1.PaidMana)?fizzle])) forever
+auto=emblem transforms((,newability[@counteradded(0/0.1.PaidMana) from(*|stack) turnlimited:token(Lander^Lander Artifact^0/0) and!( transforms((,newability[{2}{T}{S}:notaTarget(land[basic]|myLibrary) moveTo(myBattlefield)])) forever )!])) ueot
+grade=Borderline
+[/card]
+
+[card]
+id=9050056
+name=Emissary Escort
+rarity=R
+mana={1}{U}
+type=Artifact Creature
+subtype=Robot Soldier
+power=0
+toughness=4
+text=This creature gets +X/+0, where X is the greatest mana value among other artifacts you control.
+auto=convertedcost:highest:artifact:mybattlefield/0 nonstatic
+grade=Borderline
+[/card]
+
+[card]
+id=9050057
+name=Gigastorm Titan
+rarity=U
+mana={4}{U}
+type=Creature
+subtype=Elemental
+power=4
+toughness=4
+text=This spell costs {3} less to cast if you've cast another spell this turn.
+anyzone=affinity(variable{atleast1pstormcount}) reduce({3})
+grade=Borderline
+[/card]
+
+[card]
+id=9050058
+name=Illvoi Galeblade
+rarity=C
+mana={U}
+type=Creature
+subtype=Jellyfish Warrior
+power=1
+toughness=1
+abilities=flying,flash
+text=Flash -- Flying -- {2}, Sacrifice this creature: Draw a card.
+auto={2}{S}:draw:1
+grade=Borderline
+[/card]
+
+[card]
+id=9050059
+name=Illvoi Infiltrator
+rarity=U
+mana={2}{U}
+type=Creature
+subtype=Jellyfish Rogue
+power=1
+toughness=3
+text=This creature can't be blocked if you've cast two or more spells this turn. -- Whenever this creature deals combat damage to a player, draw a card.
+auto=this(variable{pstormcount}>1) unblockable
+auto=@combatdamaged(player) from(this):draw:1 controller
+grade=Borderline
+[/card]
+
+[card]
+id=9050060
+name=Illvoi Light Jammer
+rarity=C
+mana={1}{U}
+type=Artifact
+subtype=Equipment
+abilities=flash
+text=Flash -- When this Equipment enters, attach it to target creature you control. That creature gains hexproof until end of turn. (It can't be the target of spells or abilities your opponents control.) -- Equipped creature gets +1/+2. -- Equip {3}
+auto={3}:equip
+auto=teach(creature) 1/2
+auto=teach(creature) hexproof
+auto=attach
+grade=Borderline
+[/card]
+
+[card]
+id=9050061
+name=Illvoi Operative
+rarity=C
+mana={1}{U}
+type=Creature
+subtype=Jellyfish Rogue
+power=2
+toughness=1
+text=Whenever you cast your second spell each turn, put a +1/+1 counter on this creature.
+auto=@movedto(*|mystack) restriction{thisturn(*|mystack)~equalto~1}:counter(1/1)
+grade=Borderline
+[/card]
+
+[card]
+id=9050062
+name=Lost in Space
+rarity=C
+mana={3}{U}
+type=Instant
+text=Target artifact or creature's owner puts it on their choice of the top or bottom of their library. Surveil 1. (Look at the top card of your library. You may put it into your graveyard.)
+target=artifact,creature
+auto=moveTo(ownerlibrary)
+auto=_SURVEIL1_
+grade=Borderline
+[/card]
+
+[card]
+id=9050063
+name=Mechan Assembler
+rarity=U
+mana={4}{U}
+type=Artifact Creature
+subtype=Robot Artificer
+power=4
+toughness=4
+text=Whenever another artifact you control enters, create a 2/2 colorless Robot artifact creature token. This ability triggers only once each turn.
+auto=@movedTo(artifact|mybattlefield):token(Robot^Artifact Creature Robot^2/2) turnlimited
+grade=Borderline
+[/card]
+
+[card]
+id=9050064
+name=Mechan Navigator
+rarity=U
+mana={1}{U}
+type=Artifact Creature
+subtype=Robot Pilot
+power=2
+toughness=1
+text=Whenever this creature becomes tapped, draw a card, then discard a card.
+auto=@tapped(this):draw:1 && discard:1
+grade=Borderline
+[/card]
+
+[card]
+id=9050065
+name=Mechan Shieldmate
+rarity=C
+mana={1}{U}
+type=Artifact Creature
+subtype=Robot Soldier
+power=3
+toughness=2
+abilities=defender
+text=Defender -- As long as an artifact entered the battlefield under your control this turn, this creature can attack as though it didn't have defender.
+auto=@movedTo(artifact|mybattlefield):all(this) canattack ueot
+grade=Borderline
+[/card]
+
+[card]
+id=9050066
+name=Mechanozoa
+rarity=C
+mana={4}{U}{U}
+type=Artifact Creature
+subtype=Robot Jellyfish
+power=5
+toughness=5
+abilities=canplayfromexile
+text=When this creature enters, tap target artifact or creature an opponent controls and put a stun counter on it. (If a permanent with a stun counter would become untapped, remove one from it instead.) -- Warp {2}{U} (You may cast this card from your hand for its warp cost. Exile this creature at the beginning of the next end step, then you may cast it from exile on a later turn.)
+other={2}{U} name(Warp)
+auto=target(artifact,creature|opponentbattlefield) transforms((,newability[tap],newability[counter(0/0.1.Stun)])) oneshot
+auto=alternative transforms((,newability[@next end:moveto(exile) all(this)])) forever
+grade=Borderline
+[/card]
+
+[card]
+id=9050067
+name=Mental Modulation
+rarity=C
+mana={1}{U}
+type=Instant
+text=This spell costs {1} less to cast during your turn. -- Tap target artifact or creature. -- Draw a card.
+target=artifact,creature
+anyzone=affinity(variable{controllerturn}) reduce({1})
+auto=tap
+auto=draw:1
+grade=Borderline
+[/card]
+
+[card]
+id=9050068
+name=Mm'menon, the Right Hand
+rarity=R
+mana={3}{U}{U}
+type=Legendary Creature
+subtype=Jellyfish Advisor
+power=3
+toughness=4
+abilities=flying,showfromtoplibrary,canplayfromlibrarytop
+text=Flying -- You may look at the top card of your library any time. -- You may cast artifact spells from the top of your library. -- Artifacts you control have "{T}: Add {U}. Spend this mana only to cast a spell from anywhere other than your hand."
+grade=Borderline
+[/card]
+
+[card]
+id=9050069
+name=Moonlit Meditation
+rarity=R
+mana={2}{U}
+type=Enchantment
+subtype=Aura
+abilities=moonlit
+text=Enchant artifact or creature you control -- The first time you would create one or more tokens each turn, you may instead create that many tokens that are copies of enchanted permanent.
+target=artifact,creature|mybattlefield
+grade=Borderline
+[/card]
+
+[card]
+id=9050070
+name=Mouth of the Storm
+rarity=U
+mana={6}{U}
+type=Creature
+subtype=Elemental
+power=6
+toughness=6
+abilities=flying
+text=Flying -- Ward {2} (Whenever this creature becomes the target of a spell or ability an opponent controls, counter it unless that player pays {2}.) -- When this creature enters, creatures your opponents control get -3/-0 until your next turn.
+auto=@targeted(this) from(opponent):target(*|opponentzones) transforms((,newability[pay[[{2}]] name(pay 2 mana) donothing?fizzle])) oneshot
+auto=all(creature|opponentbattlefield) -3/0 ueot
+grade=Borderline
+[/card]
+
+[card]
+id=9050071
+name=Nanoform Sentinel
+rarity=C
+mana={2}{U}
+type=Artifact Creature
+subtype=Robot
+power=3
+toughness=2
+text=Whenever this creature becomes tapped, untap another target permanent. This ability triggers only once each turn.
+auto=@tapped(this):untap target(permanent|mybattlefield)
+grade=Borderline
+[/card]
+
+[card]
+id=9050072
+name=Quantum Riddler
+rarity=M
+mana={3}{U}{U}
+type=Creature
+subtype=Sphinx
+power=4
+toughness=6
+abilities=flying,canplayfromexile
+text=Flying -- When this creature enters, draw a card. -- As long as you have one or fewer cards in hand, if you would draw one or more cards, you draw that many cards plus one instead. -- Warp {1}{U}
+other={1}{U} name(Warp)
+auto=drawextra(1,1)
+auto=draw:1
+auto=alternative transforms((,newability[@next end:moveto(exile) all(this)])) forever
+grade=Borderline
+[/card]
+
+[card]
+id=9050073
+name=Scour for Scrap
+rarity=U
+mana={3}{U}
+type=Instant
+text=Choose one or both — -- • Search your library for an artifact card, reveal it, put it into your hand, then shuffle. -- • Return target artifact card from your graveyard to your hand.
+auto=choice moveTo(myhand) target(artifact|mylibrary)
+auto=choice moveTo(myhand) target(artifact|mygraveyard)
+grade=Borderline
+[/card]
+
+[card]
+id=9050074
+name=Selfcraft Mechan
+rarity=C
+mana={3}{U}
+type=Artifact Creature
+subtype=Robot Artificer
+power=3
+toughness=4
+text=When this creature enters, you may sacrifice an artifact. When you do, put a +1/+1 counter on target creature and draw a card.
+auto=may sacrifice notaTarget(artifact|mybattlefield) && counter(1/1) target(creature) && draw:1
+grade=Borderline
+[/card]
+
+[card]
+id=9050075
+name=Sinister Cryologist
+rarity=C
+mana={2}{U}
+type=Creature
+subtype=Jellyfish Wizard
+power=2
+toughness=3
+abilities=canplayfromexile
+text=When this creature enters, target creature an opponent controls gets -3/-0 until end of turn. -- Warp {U} (You may cast this card from your hand for its warp cost. Exile this creature at the beginning of the next end step, then you may cast it from exile on a later turn.)
+other={U} name(Warp)
+auto=-3/0 ueot target(creature|opponentbattlefield)
+auto=alternative transforms((,newability[@next end:moveto(exile) all(this)])) forever
+grade=Borderline
+[/card]
+
+[card]
+id=9050076
+name=Specimen Freighter
+rarity=U
+mana={5}{U}
+type=Artifact
+subtype=Spacecraft
+power=4
+toughness=7
+abilities=flying
+text=When this Spacecraft enters, return up to two target non-Spacecraft creatures to their owners' hands. -- Station (Tap another creature you control: Put charge counters equal to its power on this Spacecraft. Station only as a sorcery. It's an artifact creature at 9+.) -- 9+ | Flying -- Whenever this Spacecraft attacks, defending player mills four cards.
+auto=may moveTo(ownerhand) target(creature[-spacecraft])
+auto=@attacking:deplete:4 opponent
+auto={T(other creature|mybattlefield)}:counter(0/0,storedpower,Charge) assorcery
+auto=this(counter{0/0.1.Charge}>=9) becomes(Artifact Creature)
+grade=Borderline
+[/card]
+
+[card]
+id=9050077
+name=Starbreach Whale
+rarity=C
+mana={4}{U}
+type=Creature
+subtype=Whale
+power=3
+toughness=5
+abilities=flying,canplayfromexile
+text=Flying -- When this creature enters, surveil 2. (Look at the top two cards of your library, then put any number of them into your graveyard and the rest on top of your library in any order.) -- Warp {1}{U} (You may cast this card from your hand for its warp cost. Exile this creature at the beginning of the next end step, then you may cast it from exile on a later turn.)
+other={1}{U} name(Warp)
+auto=_SURVEIL2_
+auto=alternative transforms((,newability[@next end:moveto(exile) all(this)])) forever
+grade=Borderline
+[/card]
+
+[card]
+id=9050078
+name=Starfield Vocalist
+rarity=R
+mana={3}{U}
+type=Creature
+subtype=Human Bard
+power=3
+toughness=4
+abilities=triggerizer,canplayfromexile
+text=If a permanent entering the battlefield causes a triggered ability of a permanent you control to trigger, that ability triggers an additional time. -- Warp {1}{U} (You may cast this card from your hand for its warp cost. Exile this creature at the beginning of the next end step, then you may cast it from exile on a later turn.)
+other={1}{U} name(Warp)
+auto=alternative transforms((,newability[@next end:moveto(exile) all(this)])) forever
+grade=Borderline
+[/card]
+
+[card]
+id=9050079
+name=Starwinder
+rarity=R
+mana={5}{U}{U}
+type=Creature
+subtype=Leviathan
+power=7
+toughness=7
+abilities=canplayfromexile
+text=Whenever a creature you control deals combat damage to a player, you may draw that many cards. -- Warp {2}{U}{U} (You may cast this card from your hand for its warp cost. Exile this creature at the beginning of the next end step, then you may cast it from exile on a later turn.)
+other={2}{U}{U} name(Warp)
+auto=@combatdamaged(player) from(creature|mybattlefield):may draw:thatmuch controller
+auto=alternative transforms((,newability[@next end:moveto(exile) all(this)])) forever
+grade=Borderline
+[/card]
+
+[card]
+id=9050080
+name=Steelswarm Operator
+rarity=U
+mana={1}{U}
+type=Artifact Creature
+subtype=Robot Soldier
+power=1
+toughness=1
+abilities=flying
+text=Flying -- {T}: Add {U}. Spend this mana only to cast an artifact spell. -- {T}: Add {U}{U}. Spend this mana only to activate abilities of artifact sources.
+auto=this(variable{type:artifact:myrestrictedcastingzone}>0) {T}:add{U}
+auto=this(variable{type:artifact:mybattlefield}>0) {T}:add{U}{U}
+grade=Borderline
+[/card]
+
+[card]
+id=9050081
+name=Synthesizer Labship
+rarity=R
+mana={U}
+type=Artifact
+subtype=Spacecraft
+power=4
+toughness=4
+abilities=flying,vigilance
+text=Station (Tap another creature you control: Put charge counters equal to its power on this Spacecraft. Station only as a sorcery. It's an artifact creature at 9+.) -- 2+ | At the beginning of combat on your turn, up to one other target artifact you control becomes an artifact creature with base power and toughness 2/2 and gains flying until end of turn. -- 9+ | Flying, vigilance
+auto={T(other creature|mybattlefield)}:counter(0/0,storedpower,Charge) assorcery
+auto=this(counter{0/0.1.Charge}>=9) becomes(Artifact Creature)
+auto=this(counter{0/0.1.Charge}>=2) @my combatbegins:may target(<upto:1>other artifact|mybattlefield) becomes(Artifact Creature,2/2,flying) ueot
+grade=Borderline
+[/card]
+
+[card]
+id=9050082
+name=Tractor Beam
+rarity=U
+mana={2}{U}{U}
+type=Enchantment
+subtype=Aura
+text=Enchant creature or Spacecraft -- When this Aura enters, tap enchanted permanent. -- You control enchanted permanent. -- Enchanted permanent doesn't untap during its controller's untap step.
+target=creature,spacecraft
+alias=1194
+grade=Borderline
+[/card]
+
+[card]
+id=9050083
+name=Unravel
+rarity=U
+mana={1}{U}{U}
+type=Instant
+text=Counter target spell. If the amount of mana spent to cast that spell was less than its mana value, you draw a card.
+target=*|stack
+auto=fizzle
+grade=Borderline
+[/card]
+
+[card]
+id=9050084
+name=Uthros Psionicist
+rarity=U
+mana={2}{U}
+type=Creature
+subtype=Jellyfish Scientist
+power=2
+toughness=4
+text=The second spell you cast each turn costs {2} less to cast.
+auto=while(compare(pstormcount)~equalto~1) lord(*[-land]|myhand) changecost(colorless:-2)
+grade=Borderline
+[/card]
+
+[card]
+id=9050085
+name=Uthros Scanship
+rarity=U
+mana={3}{U}
+type=Artifact
+subtype=Spacecraft
+power=4
+toughness=4
+abilities=flying
+text=When this Spacecraft enters, draw two cards, then discard a card. -- Station (Tap another creature you control: Put charge counters equal to its power on this Spacecraft. Station only as a sorcery. It's an artifact creature at 8+.) -- 8+ | Flying
+auto=draw:2
+auto=discard:1
+auto={T(other creature|mybattlefield)}:counter(0/0,storedpower,Charge) assorcery
+auto=this(counter{0/0.1.Charge}>=8) becomes(Artifact Creature)
+grade=Borderline
+[/card]
+
+[card]
+id=9050086
+name=Weftwalking
+rarity=M
+mana={4}{U}{U}
+type=Enchantment
+text=When this enchantment enters, if you cast it, shuffle your hand and graveyard into your library, then draw seven cards. -- The first spell each player casts during each of their turns may be cast without paying its mana cost.
+auto=moveTo(mylibrary) all(*|myhand) && moveTo(mylibrary) all(*|mygraveyard) && shuffle && draw:7
+grade=Borderline
+[/card]
+
+[card]
+id=9050087
+name=Alpharael, Stonechosen
+rarity=M
+mana={3}{B}{B}
+type=Legendary Creature
+subtype=Human Cleric
+power=3
+toughness=3
+text=Ward—Discard a card at random. -- Void — Whenever Alpharael attacks, if a nonland permanent left the battlefield this turn or a spell was warped this turn, defending player loses half their life, rounded up.
+auto=@targeted(this) from(*|opponentstack):choice name(Discard or counter) name(Discard or counter) target(*|opponentstack) transforms((,newability[if type(*|myhand)~equalto~0 then all(this|mystack) fizzle else name(Discard a card) pay[[{0}]] name(Discard a card) target(*|myhand) reject?fizzle])) oneshot
+auto=@attacking restriction{deadpermanent}:life:-halfupopponentlife opponent
+grade=Borderline
+[/card]
+
+[card]
+id=9050088
+name=Archenemy's Charm
+rarity=R
+mana={B}{B}{B}
+type=Instant
+text=Choose one — -- • Exile target creature or planeswalker. -- • Return one or two target creature and/or planeswalker cards from your graveyard to your hand. -- • Put two +1/+1 counters on target creature you control. It gains lifelink until end of turn.
+auto=choice moveTo(exile) target(creature,planeswalker)
+auto=choice moveTo(myhand) target(<2>creature,planeswalker|mygraveyard)
+auto=choice counter(1/1.2) target(creature|mybattlefield) and!( transforms((,lifelink)) ueot )!
+grade=Borderline
+[/card]
+
+[card]
+id=9050089
+name=Beamsaw Prospector
+rarity=C
+mana={1}{B}
+type=Creature
+subtype=Human Artificer
+power=2
+toughness=1
+text=When this creature dies, create a Lander token. (It's an artifact with "{2}, {T}, Sacrifice this token: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle.")
+auto=@movedTo(this|graveyard) from(battlefield):token(Lander^Lander Artifact^0/0) and!( transforms((,newability[{2}{T}{S}:notaTarget(land[basic]|myLibrary) moveTo(myBattlefield)])) forever )!
+grade=Borderline
+[/card]
+
+[card]
+id=9050090
+name=Blade of the Swarm
+rarity=U
+mana={3}{B}
+type=Creature
+subtype=Insect Assassin
+power=3
+toughness=1
+text=When this creature enters, choose one — -- • Put two +1/+1 counters on this creature. -- • Put target exiled card with warp on the bottom of its owner's library.
+auto=choice name(Two +1/+1 counters) counter(1/1,2)
+auto=choice name(Bottom a warped exile card) bottomoflibrary target(*[canplayfromexile]|exile)
+grade=Borderline
+[/card]
+
+[card]
+id=9050091
+name=Chorale of the Void
+rarity=R
+mana={3}{B}
+type=Enchantment
+subtype=Aura
+text=Enchant creature you control -- Whenever enchanted creature attacks, put target creature card from defending player's graveyard onto the battlefield under your control tapped and attacking. -- Void — At the beginning of your end step, sacrifice this Aura unless a nonland permanent left the battlefield this turn or a spell was warped this turn.
+target=creature|mybattlefield
+auto=teach(creature) transforms((,newability[@attacking:moveTo(mybattlefield) target(creature|opponentgraveyard)]))
+auto=@each my end:ifnot deadpermanent then sacrifice
+grade=Borderline
+[/card]
+
+[card]
+id=9050092
+name=Comet Crawler
+rarity=C
+mana={2}{B}
+type=Creature
+subtype=Insect Horror
+power=2
+toughness=3
+abilities=lifelink
+text=Lifelink -- Whenever this creature attacks, you may sacrifice another creature or artifact. If you do, this creature gets +2/+0 until end of turn.
+auto=@attacking:may sacrifice notaTarget(other creature,artifact|mybattlefield) && all(this) 2/0 ueot
+grade=Borderline
+[/card]
+
+[card]
+id=9050093
+name=Dark Endurance
+rarity=C
+mana={1}{B}
+type=Instant
+text=This spell costs {1} less to cast if it targets a blocking creature. -- Target creature gets +2/+0 and gains indestructible until end of turn. (Damage and effects that say "destroy" don't destroy it.)
+target=creature
+anyzone=affinity(variable{atleast1type:creature[blocking]:battlefield}) reduce({1})
+auto=2/0 ueot
+auto=indestructible ueot
+grade=Borderline
+[/card]
+
+[card]
+id=9050094
+name=Decode Transmissions
+rarity=C
+mana={2}{B}
+type=Sorcery
+text=You draw two cards and lose 2 life. -- Void — If a nonland permanent left the battlefield this turn or a spell was warped this turn, instead you draw two cards and each opponent loses 2 life.
+auto=draw:2
+auto=ifnot deadpermanent then life:-2 controller
+auto=if deadpermanent then life:-2 opponent
+grade=Borderline
+[/card]
+
+[card]
+id=9050095
+name=Depressurize
+rarity=C
+mana={1}{B}
+type=Instant
+text=Target creature gets -3/-0 until end of turn. Then if that creature's power is 0 or less, destroy it.
+auto=choice name(Power 3 or less: destroy) target(creature[power<=3]) -3/0 ueot destroy
+auto=choice name(Power 4 or more: -3/0) target(creature[power>=4]) -3/0 ueot
+grade=Borderline
+[/card]
+
+[card]
+id=9050096
+name=Dubious Delicacy
+rarity=U
+mana={2}{B}
+type=Artifact
+subtype=Food
+abilities=flash
+text=Flash -- When this artifact enters, up to one target creature gets -3/-3 until end of turn. -- {2}, {T}, Sacrifice this artifact: You gain 3 life. -- {2}, {T}, Sacrifice this artifact: Target opponent loses 3 life.
+auto=may -3/-3 target(creature) ueot
+auto={2}{T}{S}:life:3 controller
+auto={2}{T}{S}:life:-3 opponent
+grade=Borderline
+[/card]
+
+[card]
+id=9050097
+name=Elegy Acolyte
+rarity=R
+mana={2}{B}{B}
+type=Creature
+subtype=Human Cleric
+power=4
+toughness=4
+abilities=lifelink
+text=Lifelink -- Whenever one or more creatures you control deal combat damage to a player, you draw a card and lose 1 life. -- Void — At the beginning of your end step, if a nonland permanent left the battlefield this turn or a spell was warped this turn, create a 2/2 colorless Robot artifact creature token.
+auto=@combatdamaged(player) from(creature|mybattlefield):draw:1 controller && life:-1 controller
+auto=@each my end restriction{deadpermanent}:token(Robot^Artifact Creature Robot^2/2)
+grade=Borderline
+[/card]
+
+[card]
+id=9050098
+name=Embrace Oblivion
+rarity=C
+mana={B}{S(artifact,creature|mybattlefield)}
+type=Sorcery
+text=As an additional cost to cast this spell, sacrifice an artifact or creature. -- Destroy target creature or Spacecraft.
+target=creature,spacecraft
+auto=destroy
+grade=Borderline
+[/card]
+
+[card]
+id=9050099
+name=Entropic Battlecruiser
+rarity=R
+mana={3}{B}
+type=Artifact
+subtype=Spacecraft
+power=3
+toughness=10
+abilities=flying,deathtouch
+text=Station (Tap another creature you control: Put charge counters equal to its power on this Spacecraft. Station only as a sorcery. It's an artifact creature at 8+.) -- 1+ | Whenever an opponent discards a card, they lose 3 life. -- 8+ | Flying, deathtouch -- Whenever this Spacecraft attacks, each opponent discards a card. Each opponent who can't loses 3 life.
+auto=@attacking:discard:1 opponent
+auto=this(counter{0/0.1.Charge}>=1) @discarded(*|opponenthand):life:-3 opponent
+auto={T(other creature|mybattlefield)}:counter(0/0,storedpower,Charge) assorcery
+auto=this(counter{0/0.1.Charge}>=8) becomes(Artifact Creature)
+grade=Borderline
+[/card]
+
+[card]
+id=9050100
+name=Faller's Faithful
+rarity=U
+mana={2}{B}
+type=Creature
+subtype=Human Wizard
+power=3
+toughness=1
+text=When this creature enters, destroy up to one other target creature. If that creature wasn't dealt damage this turn, its controller draws two cards.
+auto=choice name(Destroy undamaged creature: its controller draws 2) target(<upto:1>other creature[-damaged]) destroy and!( draw:2 targetcontroller )!
+auto=choice name(Destroy a damaged creature) target(<upto:1>other creature[damaged]) destroy
+grade=Borderline
+[/card]
+
+[card]
+id=9050101
+name=Fell Gravship
+rarity=U
+mana={2}{B}
+type=Artifact
+subtype=Spacecraft
+power=3
+toughness=2
+abilities=flying,lifelink
+text=When this Spacecraft enters, mill three cards, then return a creature or Spacecraft card from your graveyard to your hand. -- Station (Tap another creature you control: Put charge counters equal to its power on this Spacecraft. Station only as a sorcery. It's an artifact creature at 8+.) -- 8+ | Flying, lifelink
+auto=deplete:3 controller
+auto=may moveTo(myhand) target(creature,spacecraft|mygraveyard)
+auto={T(other creature|mybattlefield)}:counter(0/0,storedpower,Charge) assorcery
+auto=this(counter{0/0.1.Charge}>=8) becomes(Artifact Creature)
+grade=Borderline
+[/card]
+
+[card]
+id=9050102
+name=Gravblade Heavy
+rarity=C
+mana={3}{B}
+type=Creature
+subtype=Human Soldier
+power=3
+toughness=4
+text=As long as you control an artifact, this creature gets +1/+0 and has deathtouch.
+auto=aslongas(artifact|mybattlefield) 1/0
+auto=aslongas(artifact|mybattlefield) deathtouch
+grade=Borderline
+[/card]
+
+[card]
+id=9050103
+name=Gravkill
+rarity=C
+mana={3}{B}
+type=Instant
+text=Exile target creature or Spacecraft.
+target=creature,spacecraft
+auto=moveTo(exile)
+grade=Borderline
+[/card]
+
+[card]
+id=9050104
+name=Gravpack Monoist
+rarity=C
+mana={2}{B}
+type=Creature
+subtype=Human Scout
+power=2
+toughness=1
+abilities=flying
+text=Flying -- When this creature dies, create a tapped 2/2 colorless Robot artifact creature token.
+auto=@movedTo(this|graveyard):token(Robot^Artifact Creature Robot^2/2) and!( tap(noevent) )!
+grade=Borderline
+[/card]
+
+[card]
+id=9050105
+name=Hullcarver
+rarity=C
+mana={B}
+type=Artifact Creature
+subtype=Robot Assassin
+power=1
+toughness=1
+abilities=deathtouch
+text=Deathtouch
+grade=Supported
+[/card]
+
+[card]
+id=9050106
+name=Hylderblade
+rarity=U
+mana={B}
+type=Artifact
+subtype=Equipment
+text=Equipped creature gets +3/+1. -- Void — At the beginning of your end step, if a nonland permanent left the battlefield this turn or a spell was warped this turn, attach this Equipment to target creature you control. -- Equip {4} ({4}: Attach to target creature you control. Equip only as a sorcery.)
+auto=teach(creature) 3/1
+auto={4}:equip
+grade=Borderline
+[/card]
+
+[card]
+id=9050107
+name=Hymn of the Faller
+rarity=U
+mana={1}{B}
+type=Sorcery
+text=Surveil 1, then you draw a card and lose 1 life. (To surveil 1, look at the top card of your library. You may put it into your graveyard.) -- Void — If a nonland permanent left the battlefield this turn or a spell was warped this turn, draw another card.
+auto=_SURVEIL1_
+auto=draw:1
+auto=life:-1 controller
+auto=if deadpermanent then draw:1
+grade=Borderline
+[/card]
+
+[card]
+id=9050108
+name=Insatiable Skittermaw
+rarity=C
+mana={2}{B}
+type=Creature
+subtype=Insect Horror
+power=2
+toughness=2
+abilities=menace
+text=Menace (This creature can't be blocked except by two or more creatures.) -- Void — At the beginning of your end step, if a nonland permanent left the battlefield this turn or a spell was warped this turn, put a +1/+1 counter on this creature.
+auto=@each my end restriction{deadpermanent}:counter(1/1)
+grade=Borderline
+[/card]
+
+[card]
+id=9050109
+name=Lightless Evangel
+rarity=U
+mana={1}{B}
+type=Creature
+subtype=Vampire Cleric
+power=2
+toughness=2
+text=Whenever you sacrifice another creature or artifact, put a +1/+1 counter on this creature.
+auto=@sacrificed(creature,artifact):counter(1/1)
+grade=Borderline
+[/card]
+
+[card]
+id=9050110
+name=Monoist Circuit-Feeder
+rarity=U
+mana={4}{B}{B}
+type=Artifact Creature
+subtype=Nautilus
+power=4
+toughness=4
+abilities=flying
+text=Flying -- When this creature enters, until end of turn, target creature you control gets +X/+0 and target creature an opponent controls gets -0/-X, where X is the number of artifacts you control.
+auto=type:artifact:mybattlefield/0 target(creature|mybattlefield) ueot
+auto=0/-type:artifact:mybattlefield target(creature|opponentbattlefield) ueot
+grade=Borderline
+[/card]
+
+[card]
+id=9050111
+name=Monoist Sentry
+rarity=U
+mana={B}
+type=Artifact Creature
+subtype=Robot
+power=4
+toughness=1
+abilities=defender
+text=Defender
+grade=Supported
+[/card]
+
+[card]
+id=9050112
+name=Perigee Beckoner
+rarity=C
+mana={4}{B}
+type=Creature
+subtype=Horror
+power=4
+toughness=5
+abilities=canplayfromexile
+text=When this creature enters, until end of turn, another target creature you control gets +2/+0 and gains "When this creature dies, return it to the battlefield tapped under its owner's control." -- Warp {1}{B} (You may cast this card from your hand for its warp cost. Exile this creature at the beginning of the next end step, then you may cast it from exile on a later turn.)
+other={1}{B} name(Warp)
+auto=target(other creature|mybattlefield) transforms((,newability[2/0],newability[inplaytapdeath])) ueot
+auto=alternative transforms((,newability[@next end:moveto(exile) all(this)])) forever
+grade=Borderline
+[/card]
+
+[card]
+id=9050113
+name=Requiem Monolith
+rarity=R
+mana={2}{B}
+type=Artifact
+text={T}: Until end of turn, target creature gains "Whenever this creature is dealt damage, you draw that many cards and lose that much life." That creature's controller may have this artifact deal 1 damage to it. Activate only as a sorcery.
+auto={T}:target(creature) transforms((,newability[@damaged(this):draw:thatmuch controller && life:-thatmuch controller])) ueot assorcery
+grade=Borderline
+[/card]
+
+[card]
+id=9050114
+name=Scrounge for Eternity
+rarity=U
+mana={2}{B}{S(artifact,creature|mybattlefield)}
+type=Sorcery
+text=As an additional cost to cast this spell, sacrifice an artifact or creature. -- Return target creature or Spacecraft card with mana value 5 or less from your graveyard to the battlefield. Then create a Lander token. (It's an artifact with "{2}, {T}, Sacrifice this token: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle.")
+auto=moveTo(mybattlefield) target(creature[manacost<=5]|mygraveyard)
+auto=token(Lander^Lander Artifact^0/0) and!( transforms((,newability[{2}{T}{S}:notaTarget(land[basic]|myLibrary) moveTo(myBattlefield)])) forever )!
+grade=Borderline
+[/card]
+
+[card]
+id=9050115
+name=Sothera, the Supervoid
+rarity=M
+mana={2}{B}{B}
+type=Legendary Enchantment
+text=Whenever a creature you control dies, each opponent chooses a creature they control and exiles it. -- At the beginning of your end step, if a player controls no creatures, sacrifice Sothera, then put a creature card exiled with it onto the battlefield under your control with two additional +1/+1 counters on it.
+auto=@movedTo(creature|graveyard) from(mybattlefield):ability$!moveTo(exile) notaTarget(creature|mybattlefield)!$ opponent
+auto=@my end restriction{type(creature|opponentbattlefield)~equalto~0}:sacrifice(this) && moveTo(mybattlefield) target(creature|opponentexile) and!(counter(1/1) counter(1/1))!
+auto=@my end restriction{type(creature|mybattlefield)~equalto~0,type(creature|opponentbattlefield)~morethan~0}:sacrifice(this) && moveTo(mybattlefield) target(creature|opponentexile) and!(counter(1/1) counter(1/1))!
+grade=Borderline
+[/card]
+
+[card]
+id=9050116
+name=Sunset Saboteur
+rarity=R
+mana={1}{B}
+type=Creature
+subtype=Human Rogue
+power=4
+toughness=1
+abilities=menace
+text=Menace -- Ward—Discard a card. -- Whenever this creature attacks, put a +1/+1 counter on target creature an opponent controls.
+auto=@targeted(this) from(*|opponentstack):choice name(Discard or counter) name(Discard or counter) target(*|opponentstack) transforms((,newability[if type(*|myhand)~equalto~0 then all(this|mystack) fizzle else name(Discard a card) pay[[{0}]] name(Discard a card) target(*|myhand) reject?fizzle])) oneshot
+auto=@attacking:counter(1/1) target(creature|opponentbattlefield)
+grade=Borderline
+[/card]
+
+[card]
+id=9050117
+name=Susurian Dirgecraft
+rarity=U
+mana={4}{B}
+type=Artifact
+subtype=Spacecraft
+power=4
+toughness=3
+abilities=flying
+text=When this Spacecraft enters, each opponent sacrifices a nontoken creature of their choice. -- Station (Tap another creature you control: Put charge counters equal to its power on this Spacecraft. Station only as a sorcery. It's an artifact creature at 7+.) -- 7+ | Flying
+auto=ability$! sacrifice notaTarget(creature[-token]|mybattlefield) !$ opponent
+auto={T(other creature|mybattlefield)}:counter(0/0,storedpower,Charge) assorcery
+auto=this(counter{0/0.1.Charge}>=7) becomes(Artifact Creature)
+grade=Borderline
+[/card]
+
+[card]
+id=9050118
+name=Susurian Voidborn
+rarity=U
+mana={2}{B}
+type=Creature
+subtype=Vampire Soldier
+power=2
+toughness=2
+abilities=canplayfromexile
+text=Whenever this creature or another creature or artifact you control dies, target opponent loses 1 life and you gain 1 life. -- Warp {B} (You may cast this card from your hand for its warp cost. Exile this creature at the beginning of the next end step, then you may cast it from exile on a later turn.)
+other={B} name(Warp)
+auto=@movedTo(creature,artifact|graveyard) from(mybattlefield):life:-1 opponent && life:1 controller
+auto=alternative transforms((,newability[@next end:moveto(exile) all(this)])) forever
+grade=Borderline
+[/card]
+
+[card]
+id=9050119
+name=Swarm Culler
+rarity=C
+mana={3}{B}
+type=Creature
+subtype=Insect Warrior
+power=2
+toughness=4
+abilities=flying
+text=Flying -- Whenever this creature becomes tapped, you may sacrifice another creature or artifact. If you do, draw a card.
+auto=@tapped(this):may sacrifice notaTarget(other creature,artifact|mybattlefield) && draw:1
+grade=Borderline
+[/card]
+
+[card]
+id=9050120
+name=Temporal Intervention
+rarity=C
+mana={2}{B}
+type=Sorcery
+text=Void — This spell costs {2} less to cast if a nonland permanent left the battlefield this turn or a spell was warped this turn. -- Target opponent reveals their hand. You choose a nonland card from it. That player discards that card.
+anyzone=affinity(variable{deadpermanent}) reduce({2})
+auto=moveTo(opponentgraveyard) target(*[-land]|opponenthand)
+grade=Borderline
+[/card]
+
+[card]
+id=9050121
+name=Timeline Culler
+rarity=U
+mana={B}{B}
+type=Creature
+subtype=Drix Warlock
+power=2
+toughness=2
+abilities=haste,canplayfromgraveyard,canplayfromexile
+text=Haste -- You may cast this card from your graveyard using its warp ability. -- Warp—{B}, Pay 2 life. (You may cast this card from your hand or graveyard for its warp cost. If you do, exile this creature at the beginning of the next end step, then you may cast it from exile on a later turn.)
+other={B}{L:2} name(Warp)
+auto=alternative transforms((,newability[@next end:moveto(exile) all(this)])) forever
+grade=Borderline
+[/card]
+
+[card]
+id=9050122
+name=Tragic Trajectory
+rarity=U
+mana={B}
+type=Sorcery
+text=Target creature gets -2/-2 until end of turn. -- Void — That creature gets -10/-10 until end of turn instead if a nonland permanent left the battlefield this turn or a spell was warped this turn.
+target=creature
+auto=ifnot deadpermanent then -2/-2 ueot
+auto=if deadpermanent then -10/-10 ueot
+grade=Borderline
+[/card]
+
+[card]
+id=9050123
+name=Umbral Collar Zealot
+rarity=U
+mana={1}{B}
+type=Creature
+subtype=Human Cleric
+power=3
+toughness=2
+text=Sacrifice another creature or artifact: Surveil 1. (Look at the top card of your library. You may put it into your graveyard.)
+auto={S(creature,artifact|mybattlefield)}:_SURVEIL1_
+grade=Borderline
+[/card]
+
+[card]
+id=9050124
+name=Virus Beetle
+rarity=C
+mana={1}{B}
+type=Artifact Creature
+subtype=Insect
+power=1
+toughness=1
+text=When this creature enters, each opponent discards a card.
+auto=discard:1 opponent
+grade=Supported
+[/card]
+
+[card]
+id=9050125
+name=Voidforged Titan
+rarity=U
+mana={4}{B}
+type=Artifact Creature
+subtype=Robot Warrior
+power=5
+toughness=4
+text=Void — At the beginning of your end step, if a nonland permanent left the battlefield this turn or a spell was warped this turn, you draw a card and lose 1 life.
+auto=@each my end restriction{deadpermanent}:draw:1 && life:-1 controller
+grade=Borderline
+[/card]
+
+[card]
+id=9050126
+name=Vote Out
+rarity=U
+mana={3}{B}
+type=Sorcery
+text=Convoke (Your creatures can help cast this spell. Each creature you tap while casting this spell pays for {1} or one mana of that creature's color.) -- Destroy target creature.
+target=creature
+other={convoke}
+auto=destroy
+grade=Borderline
+[/card]
+
+[card]
+id=9050127
+name=Xu-Ifit, Osteoharmonist
+rarity=R
+mana={1}{B}{B}
+type=Legendary Creature
+subtype=Human Wizard
+power=2
+toughness=3
+text={T}: Return target creature card from your graveyard to the battlefield. It's a Skeleton in addition to its other types and has no abilities. Activate only as a sorcery.
+auto={T}:target(creature|mygraveyard) moveTo(mybattlefield) and!( transforms((,addtype(Skeleton),newability[loseabilities])) forever )! asSorcery
+grade=Borderline
+[/card]
+
+[card]
+id=9050128
+name=Zero Point Ballad
+rarity=R
+mana={X}{B}
+type=Sorcery
+text=Destroy all creatures with toughness X or less. You lose X life. If X is 6 or more, return a creature card put into a graveyard this way to the battlefield under your control.
+auto=all(creature[toughness<=x]) destroy
+auto=life:-x controller
+auto=thisforeach(variable{atleast6x}) ability$!name(Reanimate) name(Reanimate) target(creature|graveyard) moveTo(mybattlefield)!$ controller
+grade=Borderline
+[/card]
+
+[card]
+id=9050129
+name=Bombard
+rarity=C
+mana={2}{R}
+type=Instant
+text=Bombard deals 4 damage to target creature.
+target=creature
+auto=damage:4
+grade=Supported
+[/card]
+
+[card]
+id=9050130
+name=Cut Propulsion
+rarity=U
+mana={2}{R}
+type=Instant
+text=Target creature deals damage to itself equal to its power. If that creature has flying, it deals twice that much damage to itself instead.
+target=creature
+auto=transforms((,newability[all(this) dynamicability<!powerstrike!>])) oneshot
+grade=Borderline
+[/card]
+
+[card]
+id=9050131
+name=Debris Field Crusher
+rarity=U
+mana={4}{R}
+type=Artifact
+subtype=Spacecraft
+power=1
+toughness=5
+abilities=flying
+text=When this Spacecraft enters, it deals 3 damage to any target. -- Station (Tap another creature you control: Put charge counters equal to its power on this Spacecraft. Station only as a sorcery. It's an artifact creature at 8+.) -- 8+ | Flying -- {1}{R}: This Spacecraft gets +2/+0 until end of turn.
+auto=damage:3 target(creature,player)
+auto={T(other creature|mybattlefield)}:counter(0/0,storedpower,Charge) assorcery
+auto=this(counter{0/0.1.Charge}>=8) becomes(Artifact Creature)
+auto={1}{R}:ueot 2/0
+grade=Borderline
+[/card]
+
+[card]
+id=9050132
+name=Devastating Onslaught
+rarity=M
+mana={X}{X}{R}
+type=Sorcery
+text=Create X tokens that are copies of target artifact or creature you control. Those tokens gain haste until end of turn. Sacrifice them at the beginning of the next end step.
+target=artifact,creature|mybattlefield
+auto=thisforeach(variable{castx}) ability$!clone(mytgt) and!( transforms((,haste,newability[@next end:sacrifice])) forever )!
+grade=Borderline
+[/card]
+
+[card]
+id=9050133
+name=Drill Too Deep
+rarity=C
+mana={1}{R}
+type=Instant
+text=Choose one — -- • Put five charge counters on target Spacecraft or Planet you control. -- • Destroy target artifact.
+auto=choice counter(0/0,5,Charge) target(artifact,land|mybattlefield)
+auto=choice destroy target(artifact)
+grade=Borderline
+[/card]
+
+[card]
+id=9050134
+name=Frontline War-Rager
+rarity=C
+mana={2}{R}
+type=Creature
+subtype=Kavu Soldier
+power=2
+toughness=3
+text=At the beginning of your end step, if you control two or more tapped creatures, put a +1/+1 counter on this creature.
+auto=@my endofturn:if type(creature[tapped]|myBattlefield)~morethan~1 then counter(1/1)
+grade=Borderline
+[/card]
+
+[card]
+id=9050135
+name=Full Bore
+rarity=U
+mana={R}
+type=Instant
+text=Target creature you control gets +3/+2 until end of turn. If that creature was cast for its warp cost, it also gains trample and haste until end of turn.
+auto=target(creature|mybattlefield) 3/2 ueot and!( if paidalternative then transforms((,trample,haste)) ueot )!
+grade=Borderline
+[/card]
+
+[card]
+id=9050136
+name=Galvanizing Sawship
+rarity=U
+mana={5}{R}
+type=Artifact
+subtype=Spacecraft
+power=6
+toughness=5
+abilities=flying,haste
+text=Station (Tap another creature you control: Put charge counters equal to its power on this Spacecraft. Station only as a sorcery. It's an artifact creature at 3+.) -- 3+ | Flying, haste
+auto={T(other creature|mybattlefield)}:counter(0/0,storedpower,Charge) assorcery
+auto=this(counter{0/0.1.Charge}>=3) becomes(Artifact Creature)
+grade=Borderline
+[/card]
+
+[card]
+id=9050137
+name=Invasive Maneuvers
+rarity=U
+mana={1}{R}
+type=Instant
+text=Invasive Maneuvers deals 3 damage to target creature. It deals 5 damage instead if you control a Spacecraft.
+target=creature
+auto=ifnot type(spacecraft|mybattlefield)~morethan~0 then damage:3
+auto=if type(spacecraft|mybattlefield)~morethan~0 then damage:5
+grade=Borderline
+[/card]
+
+[card]
+id=9050138
+name=Kav Landseeker
+rarity=C
+mana={3}{R}
+type=Creature
+subtype=Kavu Soldier
+power=4
+toughness=3
+abilities=menace
+text=Menace (This creature can't be blocked except by two or more creatures.) -- When this creature enters, create a Lander token. At the beginning of the end step on your next turn, sacrifice that token. (It's an artifact with "{2}, {T}, Sacrifice this token: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle.")
+auto=token(Lander^Lander Artifact^0/0) and!( transforms((,newability[{2}{T}{S}:notaTarget(land[basic]|myLibrary) moveTo(myBattlefield)])) forever )!
+grade=Borderline
+[/card]
+
+[card]
+id=9050139
+name=Kavaron Harrier
+rarity=U
+mana={R}
+type=Artifact Creature
+subtype=Robot Soldier
+power=2
+toughness=1
+text=Whenever this creature attacks, you may pay {2}. If you do, create a 2/2 colorless Robot artifact creature token that's tapped and attacking. Sacrifice that token at end of combat.
+auto=@attacking:may token(Robot^Artifact Creature Robot^2/2^battleready) and!( transforms((,newability[@each my combatends:name(Sacrifice Robot) sacrifice])) forever )!
+grade=Borderline
+[/card]
+
+[card]
+id=9050140
+name=Kavaron Skywarden
+rarity=C
+mana={4}{R}
+type=Creature
+subtype=Kavu Soldier
+power=4
+toughness=5
+abilities=reach
+text=Reach -- Void — At the beginning of your end step, if a nonland permanent left the battlefield this turn or a spell was warped this turn, put a +1/+1 counter on this creature.
+auto=@each my end restriction{deadpermanent}:counter(1/1)
+grade=Borderline
+[/card]
+
+[card]
+id=9050141
+name=Kavaron Turbodrone
+rarity=C
+mana={2}{R}
+type=Artifact Creature
+subtype=Robot Scout
+power=2
+toughness=3
+text={T}: Target creature you control gets +1/+1 and gains haste until end of turn. Activate only as a sorcery.
+auto={T}:1/1 target(creature|mybattlefield) ueot assorcery
+auto={T}:haste target(creature|mybattlefield) ueot assorcery
+grade=Borderline
+[/card]
+
+[card]
+id=9050142
+name=Lithobraking
+rarity=U
+mana={2}{R}
+type=Instant
+text=Create a Lander token. Then you may sacrifice an artifact. When you do, Lithobraking deals 2 damage to each creature. (A Lander token is an artifact with "{2}, {T}, Sacrifice this token: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle.")
+auto=token(Lander^Lander Artifact^0/0) and!( transforms((,newability[{2}{T}{S}:notaTarget(land[basic]|myLibrary) moveTo(myBattlefield)])) forever )!
+auto=may sacrifice notaTarget(artifact|mybattlefield) && all(creature) damage:2
+grade=Borderline
+[/card]
+
+[card]
+id=9050143
+name=Melded Moxite
+rarity=C
+mana={1}{R}
+type=Artifact
+text=When this artifact enters, you may discard a card. If you do, draw two cards. -- {3}, Sacrifice this artifact: Create a tapped 2/2 colorless Robot artifact creature token.
+auto=discard:1
+auto=draw:2
+auto={3}:token(Robot^Artifact Creature Robot^2/2) && sacrifice
+grade=Borderline
+[/card]
+
+[card]
+id=9050144
+name=Memorial Team Leader
+rarity=U
+mana={3}{R}
+type=Creature
+subtype=Kavu Soldier
+power=4
+toughness=3
+abilities=canplayfromexile
+text=During your turn, other creatures you control get +1/+0. -- Warp {1}{R} (You may cast this card from your hand for its warp cost. Exile this creature at the beginning of the next end step, then you may cast it from exile on a later turn.)
+other={1}{R} name(Warp)
+auto=lord(creature|mybattlefield) 1/0 other myturnonly
+auto=alternative transforms((,newability[@next end:moveto(exile) all(this)])) forever
+grade=Borderline
+[/card]
+
+[card]
+id=9050145
+name=Memorial Vault
+rarity=R
+mana={3}{R}
+type=Artifact
+text={T}, Sacrifice another artifact: Exile the top X cards of your library, where X is one plus the mana value of the sacrificed artifact. You may play those cards this turn.
+auto={T}{S(artifact|myBattlefield)}:moveto(exile) and!( transforms((,canplayfromexile)) ueot )! all(*[zpos=1]|mylibrary)
+grade=Borderline
+[/card]
+
+[card]
+id=9050146
+name=Molecular Modifier
+rarity=U
+mana={2}{R}
+type=Creature
+subtype=Kavu Artificer
+power=2
+toughness=2
+text=At the beginning of combat on your turn, target creature you control gets +1/+0 and gains first strike until end of turn.
+auto=@my combatbegins:1/0 target(creature|mybattlefield) ueot
+auto=@my combatbegins:first strike target(creature|mybattlefield) ueot
+grade=Borderline
+[/card]
+
+[card]
+id=9050147
+name=Nebula Dragon
+rarity=C
+mana={6}{R}
+type=Creature
+subtype=Dragon
+power=4
+toughness=4
+abilities=flying
+text=Flying -- When this creature enters, it deals 3 damage to any target.
+auto=damage:3 target(creature,player)
+grade=Supported
+[/card]
+
+[card]
+id=9050148
+name=Nova Hellkite
+rarity=R
+mana={3}{R}{R}
+type=Creature
+subtype=Dragon
+power=4
+toughness=5
+abilities=flying,haste,canplayfromexile
+text=Flying, haste -- When this creature enters, it deals 1 damage to target creature an opponent controls. -- Warp {2}{R} (You may cast this card from your hand for its warp cost. Exile this creature at the beginning of the next end step, then you may cast it from exile on a later turn.)
+other={2}{R} name(Warp)
+auto=damage:1 target(creature|opponentbattlefield)
+auto=alternative transforms((,newability[@next end:moveto(exile) all(this)])) forever
+grade=Borderline
+[/card]
+
+[card]
+id=9050149
+name=Orbital Plunge
+rarity=C
+mana={3}{R}
+type=Sorcery
+text=Orbital Plunge deals 6 damage to target creature. If excess damage was dealt this way, create a Lander token. (It's an artifact with "{2}, {T}, Sacrifice this token: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle.")
+target=creature
+auto=if cantargetcard(creature[toughness<=5]|*) then token(Lander^Lander Artifact^0/0) and!( transforms((,newability[{2}{T}{S}:notaTarget(land[basic]|myLibrary) moveTo(myBattlefield)])) forever )!
+auto=damage:6
+grade=Borderline
+[/card]
+
+[card]
+id=9050150
+name=Oreplate Pangolin
+rarity=C
+mana={1}{R}
+type=Artifact Creature
+subtype=Robot Pangolin
+power=2
+toughness=2
+text=Whenever another artifact you control enters, you may pay {1}. If you do, put a +1/+1 counter on this creature.
+auto=@movedTo(artifact|mybattlefield):may counter(1/1)
+grade=Borderline
+[/card]
+
+[card]
+id=9050151
+name=Pain for All
+rarity=R
+mana={2}{R}
+type=Enchantment
+subtype=Aura
+text=Enchant creature you control -- When this Aura enters, enchanted creature deals damage equal to its power to any other target. -- Whenever enchanted creature is dealt damage, it deals that much damage to each opponent.
+target=creature|mybattlefield
+auto=teach(creature) transforms((,newability[@damaged(this):damage:thatmuch opponent]))
+grade=Borderline
+[/card]
+
+[card]
+id=9050152
+name=Plasma Bolt
+rarity=C
+mana={R}
+type=Sorcery
+text=Plasma Bolt deals 2 damage to any target. -- Void — Plasma Bolt deals 3 damage instead if a nonland permanent left the battlefield this turn or a spell was warped this turn.
+target=anytarget
+auto=ifnot deadpermanent then damage:2
+auto=if deadpermanent then damage:3
+grade=Borderline
+[/card]
+
+[card]
+id=9050153
+name=Possibility Technician
+rarity=R
+mana={2}{R}
+type=Creature
+subtype=Kavu Artificer
+power=3
+toughness=3
+abilities=canplayfromexile
+text=Whenever this creature or another Kavu you control enters, exile the top card of your library. For as long as that card remains exiled, you may play it if you control a Kavu. -- Warp {1}{R} (You may cast this card from your hand for its warp cost. Exile this creature at the beginning of the next end step, then you may cast it from exile on a later turn.)
+other={1}{R} name(Warp)
+auto=@movedTo(kavu|mybattlefield):moveto(exile) and!( transforms((,canplayfromexile)) forever )! all(*[zpos=1]|mylibrary)
+auto=alternative transforms((,newability[@next end:moveto(exile) all(this)])) forever
+grade=Borderline
+[/card]
+
+[card]
+id=9050154
+name=Red Tiger Mechan
+rarity=C
+mana={3}{R}
+type=Artifact Creature
+subtype=Robot Cat
+power=3
+toughness=3
+abilities=haste,canplayfromexile
+text=Haste -- Warp {1}{R} (You may cast this card from your hand for its warp cost. Exile this creature at the beginning of the next end step, then you may cast it from exile on a later turn.)
+other={1}{R} name(Warp)
+auto=alternative transforms((,newability[@next end:moveto(exile) all(this)])) forever
+grade=Borderline
+[/card]
+
+[card]
+id=9050155
+name=Remnant Elemental
+rarity=U
+mana={1}{R}
+type=Creature
+subtype=Elemental
+power=0
+toughness=4
+abilities=reach
+text=Reach -- Landfall — Whenever a land you control enters, this creature gets +2/+0 until end of turn.
+auto=@movedTo(land|mybattlefield):ueot 2/0
+grade=Borderline
+[/card]
+
+[card]
+id=9050156
+name=Rig for War
+rarity=C
+mana={1}{R}
+type=Instant
+text=Target creature gets +3/+0 and gains reach and first strike until end of turn.
+target=creature
+auto=3/0 ueot
+auto=reach ueot
+auto=first strike ueot
+grade=Supported
+[/card]
+
+[card]
+id=9050157
+name=Roving Actuator
+rarity=U
+mana={3}{R}
+type=Artifact Creature
+subtype=Robot
+power=3
+toughness=4
+text=Void — When this creature enters, if a nonland permanent left the battlefield this turn or a spell was warped this turn, exile up to one target instant or sorcery card with mana value 2 or less from your graveyard. Copy it. You may cast the copy without paying its mana cost.
+auto=@movedTo(this|mybattlefield) restriction{deadpermanent}:may target(<upto:1>*[instant;sorcery;manacost<=2]|mygraveyard) moveto(myexile) and!( transforms((,newability[may name(Cast the copy) activate castcard(copied)])) oneshot )!
+grade=Borderline
+[/card]
+
+[card]
+id=9050158
+name=Ruinous Rampage
+rarity=U
+mana={1}{R}{R}
+type=Sorcery
+text=Choose one — -- • Ruinous Rampage deals 3 damage to each opponent. -- • Exile all artifacts with mana value 3 or less.
+auto=choice damage:3 opponent
+auto=choice all(artifact[manacost<=3]) moveTo(exile)
+grade=Borderline
+[/card]
+
+[card]
+id=9050159
+name=Rust Harvester
+rarity=R
+mana={R}
+type=Artifact Creature
+subtype=Robot
+power=1
+toughness=1
+abilities=menace
+text=Menace -- {2}, {T}, Exile an artifact card from your graveyard: Put a +1/+1 counter on this creature, then it deals damage equal to its power to any target.
+auto={2}{T}{E(artifact|mygraveyard)}:counter(1/1) && damage:power target(anytarget)
+grade=Borderline
+[/card]
+
+[card]
+id=9050160
+name=Slagdrill Scrapper
+rarity=C
+mana={R}
+type=Artifact Creature
+subtype=Robot Scout
+power=1
+toughness=2
+text={2}, {T}, Sacrifice another artifact or land: Draw a card.
+auto={2}{T}{S(artifact,land|mybattlefield)}:draw:1
+grade=Borderline
+[/card]
+
+[card]
+id=9050161
+name=Systems Override
+rarity=U
+mana={2}{R}
+type=Sorcery
+text=Gain control of target artifact or creature until end of turn. Untap that permanent. It gains haste until end of turn. If it's a Spacecraft, put ten charge counters on it. If you do, remove ten charge counters from it at the beginning of the next end step.
+target=artifact,creature
+auto=moveto(mybattlefield) and!(counter(0/0,10,Charge) transforms((,newability[@next end:moveTo(previousbattlefield)],newability[untap],haste)) ueot)!
+grade=Borderline
+[/card]
+
+[card]
+id=9050162
+name=Tannuk, Steadfast Second
+rarity=M
+mana={2}{R}{R}
+type=Legendary Creature
+subtype=Kavu Pilot
+power=3
+toughness=5
+text=Other creatures you control have haste. -- Artifact cards and red creature cards in your hand have warp {2}{R}. (You may cast a card from your hand for its warp cost. Exile that permanent at the beginning of the next end step, then you may cast it from exile on a later turn.)
+auto=lord(creature|mybattlefield) haste other
+grade=Borderline
+[/card]
+
+[card]
+id=9050163
+name=Terminal Velocity
+rarity=R
+mana={4}{R}{R}
+type=Sorcery
+text=You may put an artifact or creature card from your hand onto the battlefield. That permanent gains haste, "When this permanent leaves the battlefield, it deals damage equal to its mana value to each creature," and "At the beginning of your end step, sacrifice this permanent."
+auto=may moveTo(mybattlefield) target(artifact,creature|myhand) and!( transforms((,haste,newability[@movedTo(this|nonbattlezone) from(battlefield):damage:convertedcost all(creature)],newability[@my end:sacrifice])) forever )!
+grade=Borderline
+[/card]
+
+[card]
+id=9050164
+name=Terrapact Intimidator
+rarity=U
+mana={1}{R}
+type=Creature
+subtype=Kavu Scout
+power=2
+toughness=1
+text=When this creature enters, target opponent may have you create two Lander tokens. If they don't, put two +1/+1 counters on this creature. (A Lander token is an artifact with "{2}, {T}, Sacrifice this token: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle.")
+auto=@movedTo(this|mybattlefield):ability$!choice name(Have you create two Landers) token(Lander^Lander Artifact^0/0) and!( transforms((,newability[{2}{T}{S}:notaTarget(land[basic]|myLibrary) moveTo(myBattlefield)])) forever )! opponent token(Lander^Lander Artifact^0/0) and!( transforms((,newability[{2}{T}{S}:notaTarget(land[basic]|myLibrary) moveTo(myBattlefield)])) forever )! opponent _ choice name(Put two +1/+1 counters on this) counter(1/1) counter(1/1) !$ opponent
+grade=Borderline
+[/card]
+
+[card]
+id=9050165
+name=Territorial Bruntar
+rarity=U
+mana={4}{R}{R}
+type=Creature
+subtype=Beast
+power=6
+toughness=6
+abilities=reach
+text=Reach -- Landfall — Whenever a land you control enters, exile cards from the top of your library until you exile a nonland card. You may cast that card this turn.
+auto=@movedTo(land|mybattlefield):reveal:1 revealzone(mylibrary) revealuntil(*[-land]|mylibrary) optionone name(Exile and may cast this turn) target(*[-land]|myreveal) moveto(myexile) and!( transforms((,newability[canplayfromexile])) ueot )! optiononeend optiontwo name(Exile the rest) all(*|reveal) moveto(myexile) optiontwoend revealend
+grade=Borderline
+[/card]
+
+[card]
+id=9050166
+name=Vaultguard Trooper
+rarity=U
+mana={4}{R}
+type=Creature
+subtype=Kavu Soldier
+power=5
+toughness=5
+text=At the beginning of your end step, if you control two or more tapped creatures, you may discard your hand. If you do, draw two cards.
+auto=@my endofturn:if type(creature[tapped]|myBattlefield)~morethan~1 then may moveTo(mygraveyard) all(*|myhand) && draw:2
+grade=Borderline
+[/card]
+
+[card]
+id=9050167
+name=Warmaker Gunship
+rarity=R
+mana={2}{R}
+type=Artifact
+subtype=Spacecraft
+power=4
+toughness=3
+abilities=flying
+text=When this Spacecraft enters, it deals damage equal to the number of artifacts you control to target creature an opponent controls. -- Station (Tap another creature you control: Put charge counters equal to its power on this Spacecraft. Station only as a sorcery. It's an artifact creature at 6+.) -- 6+ | Flying
+auto=damage:type:artifact:mybattlefield target(creature|opponentbattlefield)
+auto={T(other creature|mybattlefield)}:counter(0/0,storedpower,Charge) assorcery
+auto=this(counter{0/0.1.Charge}>=6) becomes(Artifact Creature)
+grade=Borderline
+[/card]
+
+[card]
+id=9050168
+name=Weapons Manufacturing
+rarity=R
+mana={1}{R}
+type=Enchantment
+text=Whenever a nontoken artifact you control enters, create a colorless artifact token named Munitions with "When this token leaves the battlefield, it deals 2 damage to any target."
+auto=@movedTo(artifact[-token]|mybattlefield):token(Munitions^Artifact^0/0) and!( transforms((,newability[@movedTo(this|graveyard) from(battlefield):damage:2 anytarget])) forever )!
+grade=Borderline
+[/card]
+
+[card]
+id=9050169
+name=Weftstalker Ardent
+rarity=U
+mana={2}{R}
+type=Creature
+subtype=Drix Artificer
+power=2
+toughness=3
+abilities=canplayfromexile
+text=Whenever another creature or artifact you control enters, this creature deals 1 damage to each opponent. -- Warp {R} (You may cast this card from your hand for its warp cost. Exile this creature at the beginning of the next end step, then you may cast it from exile on a later turn.)
+other={R} name(Warp)
+auto=@movedTo(other creature,artifact|mybattlefield):damage:1 opponent
+auto=alternative transforms((,newability[@next end:moveto(exile) all(this)])) forever
+grade=Borderline
+[/card]
+
+[card]
+id=9050170
+name=Zookeeper Mechan
+rarity=C
+mana={1}{R}
+type=Artifact Creature
+subtype=Robot
+power=1
+toughness=3
+text={T}: Add {R}. -- {6}{R}: Target creature you control gets +4/+0 until end of turn. Activate only as a sorcery.
+auto={T}:add{R}
+auto={6}{R}:4/0 target(creature|mybattlefield) ueot
+grade=Borderline
+[/card]
+
+[card]
+id=9050171
+name=Atmospheric Greenhouse
+rarity=U
+mana={4}{G}
+type=Artifact
+subtype=Spacecraft
+power=5
+toughness=4
+abilities=flying,trample
+text=When this Spacecraft enters, put a +1/+1 counter on each creature you control. -- Station (Tap another creature you control: Put charge counters equal to its power on this Spacecraft. Station only as a sorcery. It's an artifact creature at 8+.) -- 8+ | Flying, trample
+auto=all(creature|mybattlefield) counter(1/1)
+auto={T(other creature|mybattlefield)}:counter(0/0,storedpower,Charge) assorcery
+auto=this(counter{0/0.1.Charge}>=8) becomes(Artifact Creature)
+grade=Borderline
+[/card]
+
+[card]
+id=9050172
+name=Bioengineered Future
+rarity=R
+mana={1}{G}{G}
+type=Enchantment
+abilities=bioengineer
+text=When this enchantment enters, create a Lander token. (It's an artifact with "{2}, {T}, Sacrifice this token: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle.") -- Each creature you control enters with an additional +1/+1 counter on it for each land that entered the battlefield under your control this turn.
+auto=token(Lander^Lander Artifact^0/0) and!( transforms((,newability[{2}{T}{S}:notaTarget(land[basic]|myLibrary) moveTo(myBattlefield)])) forever )!
+grade=Borderline
+[/card]
+
+[card]
+id=9050173
+name=Biosynthic Burst
+rarity=C
+mana={1}{G}
+type=Instant
+text=Put a +1/+1 counter on target creature you control. It gains reach, trample, and indestructible until end of turn. Untap it. (Damage and effects that say "destroy" don't destroy it.)
+target=creature|mybattlefield
+auto=counter(1/1)
+auto=reach
+auto=trample
+auto=indestructible
+auto=untap
+grade=Borderline
+[/card]
+
+[card]
+id=9050174
+name=Blooming Stinger
+rarity=C
+mana={1}{G}
+type=Creature
+subtype=Plant Scorpion
+power=2
+toughness=2
+abilities=deathtouch
+text=Deathtouch -- When this creature enters, another target creature you control gains deathtouch until end of turn.
+auto=ueot deathtouch target(creature|mybattlefield)
+grade=Borderline
+[/card]
+
+[card]
+id=9050175
+name=Broodguard Elite
+rarity=U
+mana={X}{G}{G}
+type=Creature
+subtype=Insect Knight
+power=0
+toughness=0
+abilities=canplayfromexile
+text=This creature enters with X +1/+1 counters on it. -- When this creature leaves the battlefield, put its counters on target creature you control. -- Warp {X}{G} (You may cast this card from your hand for its warp cost. Exile this creature at the beginning of the next end step, then you may cast it from exile on a later turn.)
+other={X}{G} name(Warp)
+auto=counter(1/1,x)
+auto=@movedTo(this|graveyard) from(battlefield):may counter(1/1,counter{1/1.1}) target(creature|mybattlefield)
+auto=alternative transforms((,newability[@next end:moveto(exile) all(this)])) forever
+grade=Borderline
+[/card]
+
+[card]
+id=9050176
+name=Close Encounter
+rarity=U
+mana={1}{G}
+type=Instant
+text=As an additional cost to cast this spell, choose a creature you control or a warped creature card you own in exile. -- Close Encounter deals damage equal to the power of the chosen creature or card to target creature.
+auto=target(creature|mybattlefield) transforms((,newability[name(Close Encounter: deal damage equal to its power) target(creature) dynamicability<!powerstrike!>])) oneshot
+grade=Borderline
+[/card]
+
+[card]
+id=9050177
+name=Diplomatic Relations
+rarity=C
+mana={2}{G}
+type=Instant
+text=Target creature you control gets +1/+0 and gains vigilance until end of turn. It deals damage equal to its power to target creature an opponent controls.
+target=creature|mybattlefield
+auto=1/0 ueot
+auto=vigilance ueot
+auto=damage:power target(creature|opponentbattlefield)
+grade=Borderline
+[/card]
+
+[card]
+id=9050178
+name=Drix Fatemaker
+rarity=C
+mana={3}{G}
+type=Creature
+subtype=Drix Wizard
+power=3
+toughness=2
+abilities=canplayfromexile
+text=When this creature enters, put a +1/+1 counter on target creature. -- Each creature you control with a +1/+1 counter on it has trample. -- Warp {1}{G} (You may cast this card from your hand for its warp cost. Exile this creature at the beginning of the next end step, then you may cast it from exile on a later turn.)
+other={1}{G} name(Warp)
+auto=counter(1/1) target(creature)
+auto=lord(creature[counter{1/1.1}]|mybattlefield) trample
+auto=alternative transforms((,newability[@next end:moveto(exile) all(this)])) forever
+grade=Borderline
+[/card]
+
+[card]
+id=9050179
+name=Edge Rover
+rarity=U
+mana={G}
+type=Artifact Creature
+subtype=Robot Scout
+power=2
+toughness=2
+abilities=reach
+text=Reach -- When this creature dies, each player creates a Lander token. (It's an artifact with "{2}, {T}, Sacrifice this token: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle.")
+auto=@movedTo(this|graveyard) from(battlefield):token(Lander^Lander Artifact^0/0) and!( transforms((,newability[{2}{T}{S}:notaTarget(land[basic]|myLibrary) moveTo(myBattlefield)])) forever )!
+auto=@movedTo(this|graveyard) from(battlefield):token(Lander^Lander Artifact^0/0) and!( transforms((,newability[{2}{T}{S}:notaTarget(land[basic]|myLibrary) moveTo(myBattlefield)])) forever )! opponent
+grade=Borderline
+[/card]
+
+[card]
+id=9050180
+name=Eumidian Terrabotanist
+rarity=U
+mana={1}{G}
+type=Creature
+subtype=Insect Druid
+power=2
+toughness=3
+text=Landfall — Whenever a land you control enters, you gain 1 life.
+auto=@movedTo(land|mybattlefield):life:1 controller
+grade=Borderline
+[/card]
+
+[card]
+id=9050181
+name=Eusocial Engineering
+rarity=U
+mana={3}{G}{G}
+type=Enchantment
+abilities=canplayfromexile
+text=Landfall — Whenever a land you control enters, create a 2/2 colorless Robot artifact creature token. -- Warp {1}{G} (You may cast this card from your hand for its warp cost. Exile this enchantment at the beginning of the next end step, then you may cast it from exile on a later turn.)
+other={1}{G} name(Warp)
+auto=@movedTo(land|mybattlefield):token(Robot^Artifact Creature Robot^2/2)
+auto=alternative transforms((,newability[@next end:moveto(exile) all(this)])) forever
+grade=Borderline
+[/card]
+
+[card]
+id=9050182
+name=Famished Worldsire
+rarity=M
+mana={5}{G}{G}{G}
+type=Creature
+subtype=Leviathan
+power=0
+toughness=0
+text=Ward {3} -- Devour land 3 (As this creature enters, you may sacrifice any number of lands. It enters with three times that many +1/+1 counters on it.) -- When this creature enters, look at the top X cards of your library, where X is this creature's power. Put any number of land cards from among them onto the battlefield tapped, then shuffle.
+auto=@targeted(this) from(opponent):target(*|opponentzones) transforms((,newability[pay[[{3}]] name(pay 3 mana) donothing?fizzle])) oneshot
+auto=counter(1/1,6)
+auto=@movedTo(this|mybattlefield):reveal:6 optionone name(Put lands onto battlefield) target(<anyamount>land|reveal) moveto(mybattlefield) optiononeend optiontwo name(Rest) all(*|reveal) moveto(mylibrary) optiontwoend afterrevealed shuffle afterrevealedend revealend
+grade=Borderline
+[/card]
+
+[card]
+id=9050183
+name=Frenzied Baloth
+rarity=R
+mana={G}{G}
+type=Creature
+subtype=Beast
+power=3
+toughness=2
+abilities=haste,trample,nofizzle
+text=This spell can't be countered. -- Trample, haste -- Creature spells you control can't be countered. -- Combat damage can't be prevented.
+auto=lord(creature|mystack) nofizzle
+grade=Borderline
+[/card]
+
+[card]
+id=9050184
+name=Fungal Colossus
+rarity=C
+mana={6}{G}
+type=Creature
+subtype=Fungus Beast
+power=5
+toughness=5
+text=This spell costs {X} less to cast, where X is the number of differently named lands you control.
+anyzone=affinity(variable{diffcardcounttypeland}) reduce({1})
+grade=Borderline
+[/card]
+
+[card]
+id=9050185
+name=Galactic Wayfarer
+rarity=C
+mana={2}{G}
+type=Creature
+subtype=Human Scout
+power=3
+toughness=3
+text=When this creature enters, create a Lander token. (It's an artifact with "{2}, {T}, Sacrifice this token: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle.")
+auto=token(Lander^Lander Artifact^0/0) and!( transforms((,newability[{2}{T}{S}:notaTarget(land[basic]|myLibrary) moveTo(myBattlefield)])) forever )!
+grade=Borderline
+[/card]
+
+[card]
+id=9050186
+name=Gene Pollinator
+rarity=C
+mana={G}
+type=Artifact Creature
+subtype=Robot Insect
+power=1
+toughness=2
+text={T}, Tap an untapped permanent you control: Add one mana of any color.
+auto={T}{T(*[-tapped]|mybattlefield)}:_MANAOFANYCOLOR_
+grade=Borderline
+[/card]
+
+[card]
+id=9050187
+name=Germinating Wurm
+rarity=C
+mana={4}{G}
+type=Creature
+subtype=Plant Wurm
+power=5
+toughness=5
+abilities=canplayfromexile
+text=When this creature enters, you gain 2 life. -- Warp {1}{G} (You may cast this card from your hand for its warp cost. Exile this creature at the beginning of the next end step, then you may cast it from exile on a later turn.)
+other={1}{G} name(Warp)
+auto=life:2
+auto=alternative transforms((,newability[@next end:moveto(exile) all(this)])) forever
+grade=Borderline
+[/card]
+
+[card]
+id=9050188
+name=Glacier Godmaw
+rarity=U
+mana={5}{G}{G}
+type=Creature
+subtype=Leviathan
+power=6
+toughness=6
+abilities=trample
+text=Trample -- When this creature enters, create a Lander token. (It's an artifact with "{2}, {T}, Sacrifice this token: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle.") -- Landfall — Whenever a land you control enters, creatures you control get +1/+1 and gain vigilance and haste until end of turn.
+auto=token(Lander^Lander Artifact^0/0) and!( transforms((,newability[{2}{T}{S}:notaTarget(land[basic]|myLibrary) moveTo(myBattlefield)])) forever )!
+auto=@movedTo(land|mybattlefield):all(creature|mybattlefield) 1/1 ueot
+auto=@movedTo(land|mybattlefield):all(creature|mybattlefield) vigilance ueot
+auto=@movedTo(land|mybattlefield):all(creature|mybattlefield) haste ueot
+grade=Borderline
+[/card]
+
+[card]
+id=9050189
+name=Harmonious Grovestrider
+rarity=U
+mana={3}{G}{G}
+type=Creature
+subtype=Beast
+power=0
+toughness=0
+text=Ward {2} (Whenever this creature becomes the target of a spell or ability an opponent controls, counter it unless that player pays {2}.) -- Harmonious Grovestrider's power and toughness are each equal to the number of lands you control.
+auto=@targeted(this) from(opponent):target(*|opponentzones) transforms((,newability[pay[[{2}]] name(pay 2 mana) donothing?fizzle])) oneshot
+anyzone=type:land:myBattlefield/type:land:myBattlefield cdaactive
+grade=Borderline
+[/card]
+
+[card]
+id=9050190
+name=Hemosymbic Mite
+rarity=U
+mana={G}
+type=Creature
+subtype=Mite
+power=1
+toughness=1
+text=Whenever this creature becomes tapped, another target creature you control gets +X/+X until end of turn, where X is this creature's power.
+auto=@tapped(this):target(other creature|mybattlefield) dynamicability<!mytgt powerpumpboth!> ueot
+grade=Borderline
+[/card]
+
+[card]
+id=9050191
+name=Icecave Crasher
+rarity=C
+mana={3}{G}
+type=Creature
+subtype=Beast
+power=4
+toughness=4
+abilities=trample
+text=Trample -- Landfall — Whenever a land you control enters, this creature gets +1/+0 until end of turn.
+auto=@movedTo(land|mybattlefield):ueot 1/0
+grade=Borderline
+[/card]
+
+[card]
+id=9050192
+name=Icetill Explorer
+rarity=R
+mana={2}{G}{G}
+type=Creature
+subtype=Insect Scout
+power=2
+toughness=4
+text=You may play an additional land on each of your turns. -- You may play lands from your graveyard. -- Landfall — Whenever a land you control enters, mill a card.
+auto=@movedTo(land|mybattlefield):deplete:1
+auto=maxPlay(land)+1
+auto=lord(land|mygraveyard) canPlayFromGraveyard
+grade=Borderline
+[/card]
+
+[card]
+id=9050193
+name=Intrepid Tenderfoot
+rarity=C
+mana={1}{G}
+type=Creature
+subtype=Insect Citizen
+power=2
+toughness=2
+text={3}: Put a +1/+1 counter on this creature. Activate only as a sorcery.
+auto={3}:counter(1/1) assorcery
+grade=Borderline
+[/card]
+
+[card]
+id=9050194
+name=Larval Scoutlander
+rarity=U
+mana={2}{G}
+type=Artifact
+subtype=Spacecraft
+power=3
+toughness=3
+abilities=flying
+text=When this Spacecraft enters, you may sacrifice a land or Lander. If you do, search your library for up to two basic land cards, put them onto the battlefield tapped, then shuffle. -- Station (Tap another creature you control: Put charge counters equal to its power on this Spacecraft. Station only as a sorcery. It's an artifact creature at 7+.) -- 7+ | Flying
+auto=may moveTo(mybattlefield) target(land[basic]|mylibrary)
+auto={T(other creature|mybattlefield)}:counter(0/0,storedpower,Charge) assorcery
+auto=this(counter{0/0.1.Charge}>=7) becomes(Artifact Creature)
+grade=Borderline
+[/card]
+
+[card]
+id=9050195
+name=Lashwhip Predator
+rarity=U
+mana={4}{G}{G}
+type=Creature
+subtype=Plant Beast
+power=5
+toughness=7
+abilities=reach
+text=This spell costs {2} less to cast if your opponents control three or more creatures. -- Reach
+anyzone=affinity(variable{atleast3type:creature:opponentbattlefield}) reduce({2})
+grade=Borderline
+[/card]
+
+[card]
+id=9050196
+name=Loading Zone
+rarity=R
+mana={3}{G}
+type=Enchantment
+abilities=counterizer,canplayfromexile
+text=If one or more counters would be put on a creature, Spacecraft, or Planet you control, twice that many of each of those kinds of counters are put on it instead. -- Warp {G} (You may cast this card from your hand for its warp cost. Exile this enchantment at the beginning of the next end step, then you may cast it from exile on a later turn.)
+other={G} name(Warp)
+auto=alternative transforms((,newability[@next end:moveto(exile) all(this)])) forever
+grade=Borderline
+[/card]
+
+[card]
+id=9050197
+name=Meltstrider Eulogist
+rarity=U
+mana={2}{G}
+type=Creature
+subtype=Insect Soldier
+power=3
+toughness=3
+text=Whenever a creature you control with a +1/+1 counter on it dies, draw a card.
+auto=@movedTo(creature[counter{1/1.1}]|graveyard) from(mybattlefield):draw:1 controller
+grade=Borderline
+[/card]
+
+[card]
+id=9050198
+name=Meltstrider's Gear
+rarity=C
+mana={G}
+type=Artifact
+subtype=Equipment
+text=When this Equipment enters, attach it to target creature you control. -- Equipped creature gets +2/+1 and has reach. -- Equip {5} ({5}: Attach to target creature you control. Equip only as a sorcery.)
+auto={5}:equip
+auto=teach(creature) 2/1
+auto=teach(creature) reach
+auto=attach
+grade=Borderline
+[/card]
+
+[card]
+id=9050199
+name=Meltstrider's Resolve
+rarity=U
+mana={G}
+type=Enchantment
+subtype=Aura
+text=Enchant creature you control -- When this Aura enters, enchanted creature fights up to one target creature an opponent controls. (Each deals damage equal to its power to the other.) -- Enchanted creature gets +0/+2 and can't be blocked by more than one creature.
+target=creature|mybattlefield
+auto=name(fight) _FIGHT_
+auto=0/2
+auto=oneblocker
+grade=Borderline
+[/card]
+
+[card]
+id=9050200
+name=Mightform Harmonizer
+rarity=R
+mana={2}{G}{G}
+type=Creature
+subtype=Insect Druid
+power=4
+toughness=4
+abilities=canplayfromexile
+text=Landfall — Whenever a land you control enters, double the power of target creature you control until end of turn. -- Warp {2}{G} (You may cast this card from your hand for its warp cost. Exile this creature at the beginning of the next end step, then you may cast it from exile on a later turn.)
+other={2}{G} name(Warp)
+auto=@movedTo(land|mybattlefield):target(creature|mybattlefield) dynamicability<!mytgt power pumppow!>
+auto=alternative transforms((,newability[@next end:moveto(exile) all(this)])) forever
+grade=Borderline
+[/card]
+
+[card]
+id=9050201
+name=Ouroboroid
+rarity=M
+mana={2}{G}{G}
+type=Creature
+subtype=Plant Wurm
+power=1
+toughness=3
+text=At the beginning of combat on your turn, put X +1/+1 counters on each creature you control, where X is this creature's power.
+auto=@each my combatbegins:all(creature|mybattlefield) dynamicability<!source power countersoneone!>
+grade=Borderline
+[/card]
+
+[card]
+id=9050202
+name=Pull Through the Weft
+rarity=U
+mana={3}{G}{G}
+type=Sorcery
+text=Return up to two target nonland permanent cards from your graveyard to your hand, then return up to two target land cards from your graveyard to the battlefield tapped.
+auto=may moveTo(myhand) target(<2>creature,artifact,enchantment|mygraveyard)
+auto=may moveTo(mybattlefield) target(<2>land|mygraveyard)
+grade=Borderline
+[/card]
+
+[card]
+id=9050203
+name=Sami's Curiosity
+rarity=C
+mana={G}
+type=Sorcery
+text=You gain 2 life. Create a Lander token. (It's an artifact with "{2}, {T}, Sacrifice this token: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle.")
+auto=life:2 controller
+auto=token(Lander^Lander Artifact^0/0) and!( transforms((,newability[{2}{T}{S}:notaTarget(land[basic]|myLibrary) moveTo(myBattlefield)])) forever )!
+grade=Borderline
+[/card]
+
+[card]
+id=9050204
+name=Seedship Agrarian
+rarity=U
+mana={3}{G}
+type=Creature
+subtype=Insect Scientist
+power=3
+toughness=3
+text=Whenever this creature becomes tapped, create a Lander token. (It's an artifact with "{2}, {T}, Sacrifice this token: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle.") -- Landfall — Whenever a land you control enters, put a +1/+1 counter on this creature.
+auto=@tapped(this):token(Lander^Lander Artifact^0/0) and!( transforms((,newability[{2}{T}{S}:notaTarget(land[basic]|myLibrary) moveTo(myBattlefield)])) forever )!
+auto=@movedTo(land|mybattlefield):counter(1/1)
+grade=Borderline
+[/card]
+
+[card]
+id=9050205
+name=Seedship Impact
+rarity=U
+mana={1}{G}
+type=Instant
+text=Destroy target artifact or enchantment. If its mana value was 2 or less, create a Lander token. (It's an artifact with "{2}, {T}, Sacrifice this token: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle.")
+auto=choice name(MV 2 or less: destroy, make a Lander) destroy target(*[artifact;enchantment;manacost<=2]|battlefield) && token(Lander^Lander Artifact^0/0) and!( transforms((,newability[{2}{T}{S}:notaTarget(land[basic]|myLibrary) moveTo(myBattlefield)])) forever )!
+auto=choice name(MV 3 or more: destroy) destroy target(*[artifact;enchantment;manacost>=3]|battlefield)
+grade=Borderline
+[/card]
+
+[card]
+id=9050206
+name=Shattered Wings
+rarity=C
+mana={2}{G}
+type=Sorcery
+text=Destroy target artifact, enchantment, or creature with flying. Surveil 1. (Look at the top card of your library. You may put it into your graveyard.)
+target=artifact,enchantment,creature[flying]
+auto=destroy
+auto=_SURVEIL1_
+grade=Borderline
+[/card]
+
+[card]
+id=9050207
+name=Skystinger
+rarity=C
+mana={2}{G}
+type=Creature
+subtype=Insect Warrior
+power=3
+toughness=3
+abilities=reach
+text=Reach -- Whenever this creature blocks a creature with flying, this creature gets +5/+0 until end of turn.
+auto=@combat(blocking) source(this) from(creature[flying]):all(this) 5/0 ueot
+grade=Borderline
+[/card]
+
+[card]
+id=9050208
+name=Sledge-Class Seedship
+rarity=R
+mana={2}{G}
+type=Artifact
+subtype=Spacecraft
+power=4
+toughness=5
+abilities=flying
+text=Station (Tap another creature you control: Put charge counters equal to its power on this Spacecraft. Station only as a sorcery. It's an artifact creature at 7+.) -- 7+ | Flying -- Whenever this Spacecraft attacks, you may put a creature card from your hand onto the battlefield.
+auto=@attacking:may moveTo(mybattlefield) target(creature|myhand)
+auto={T(other creature|mybattlefield)}:counter(0/0,storedpower,Charge) assorcery
+auto=this(counter{0/0.1.Charge}>=7) becomes(Artifact Creature)
+grade=Borderline
+[/card]
+
+[card]
+id=9050209
+name=Tapestry Warden
+rarity=U
+mana={3}{G}
+type=Artifact Creature
+subtype=Robot Soldier
+power=3
+toughness=4
+abilities=vigilance
+text=Vigilance -- Each creature you control with toughness greater than its power assigns combat damage equal to its toughness rather than its power. -- Each creature you control with toughness greater than its power stations permanents using its toughness rather than its power.
+auto=lord(creature[toughness>=p]|mybattlefield) transforms((,setpower=toughness))
+grade=Borderline
+[/card]
+
+[card]
+id=9050210
+name=Terrasymbiosis
+rarity=R
+mana={2}{G}
+type=Enchantment
+text=Whenever you put one or more +1/+1 counters on a creature you control, you may draw that many cards. Do this only once each turn.
+auto=@totalcounteradded(1/1) from(creature|mybattlefield) turnlimited:may draw:thatmuch controller
+grade=Borderline
+[/card]
+
+[card]
+id=9050211
+name=Thawbringer
+rarity=C
+mana={2}{G}
+type=Creature
+subtype=Insect Scout
+power=4
+toughness=2
+text=When this creature enters or dies, surveil 1. (Look at the top card of your library. You may put it into your graveyard.)
+auto=_SURVEIL1_
+auto=_DIES_ _SURVEIL1_
+grade=Borderline
+[/card]
+
+[card]
+id=9050212
+name=Alpharael, Dreaming Acolyte
+rarity=U
+mana={1}{U}{B}
+type=Legendary Creature
+subtype=Human Cleric
+power=2
+toughness=3
+text=When Alpharael enters, draw two cards. Then discard two cards unless you discard an artifact card. -- During your turn, Alpharael has deathtouch.
+auto=draw:2 && discard:2 controller
+auto=this(variable{controllerturn}>0) deathtouch
+grade=Borderline
+[/card]
+
+[card]
+id=9050213
+name=Biomechan Engineer
+rarity=U
+mana={G}{U}
+type=Creature
+subtype=Insect Artificer
+power=2
+toughness=2
+text=When this creature enters, create a Lander token. (It's an artifact with "{2}, {T}, Sacrifice this token: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle.") -- {8}: Draw two cards and create a 2/2 colorless Robot artifact creature token.
+auto=token(Lander^Lander Artifact^0/0) and!( transforms((,newability[{2}{T}{S}:notaTarget(land[basic]|myLibrary) moveTo(myBattlefield)])) forever )!
+auto={8}:draw:2 && token(Robot^Artifact Creature Robot^2/2)
+grade=Borderline
+[/card]
+
+[card]
+id=9050214
+name=Biotech Specialist
+rarity=R
+mana={R}{G}
+type=Creature
+subtype=Insect Scientist
+power=1
+toughness=3
+text=When this creature enters, create a Lander token. (It's an artifact with "{2}, {T}, Sacrifice this token: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle.") -- Whenever you sacrifice an artifact, this creature deals 2 damage to target opponent.
+auto=token(Lander^Lander Artifact^0/0) and!( transforms((,newability[{2}{T}{S}:notaTarget(land[basic]|myLibrary) moveTo(myBattlefield)])) forever )!
+auto=@sacrificed(artifact|mybattlefield):damage:2 target(opponent)
+grade=Borderline
+[/card]
+
+[card]
+id=9050215
+name=Cosmogoyf
+rarity=R
+mana={B}{G}
+type=Creature
+subtype=Elemental Lhurgoyf
+power=0
+toughness=1
+text=Cosmogoyf's power is equal to the number of cards you own in exile and its toughness is equal to that number plus 1.
+anyzone=type:*:myexile/type:*:myexileplus1plusend cdaactive
+grade=Borderline
+[/card]
+
+[card]
+id=9050216
+name=Dyadrine, Synthesis Amalgam
+rarity=R
+mana={X}{G}{W}
+type=Legendary Artifact Creature
+subtype=Construct
+power=0
+toughness=1
+abilities=trample
+text=Trample -- Dyadrine enters with a number of +1/+1 counters on it equal to the amount of mana spent to cast it. -- Whenever you attack, you may remove a +1/+1 counter from each of two creatures you control. If you do, draw a card and create a 2/2 colorless Robot artifact creature token.
+auto=counter(1/1,sunburst)
+auto=@attacking:may counter(1/1,-1) target(creature[counter{1/1.1}]|mybattlefield) && counter(1/1,-1) target(creature[counter{1/1.1}]|mybattlefield) && draw:1 && token(Robot^Artifact Creature Robot^2/2)
+grade=Borderline
+[/card]
+
+[card]
+id=9050217
+name=Genemorph Imago
+rarity=R
+mana={G}{U}
+type=Creature
+subtype=Insect Druid
+power=1
+toughness=3
+abilities=flying
+text=Flying -- Landfall — Whenever a land you control enters, target creature has base power and toughness 3/3 until end of turn. If you control six or more lands, that creature has base power and toughness 6/6 until end of turn instead.
+auto=@movedTo(land|mybattlefield) restriction{type(land|mybattlefield)~lessthan~6}:target(creature) transforms((,setpower=3,settoughness=3)) ueot
+auto=@movedTo(land|mybattlefield) restriction{type(land|mybattlefield)~morethan~5}:target(creature) transforms((,setpower=6,settoughness=6)) ueot
+grade=Borderline
+[/card]
+
+[card]
+id=9050218
+name=Haliya, Ascendant Cadet
+rarity=U
+mana={2}{G}{W}{W}
+type=Legendary Creature
+subtype=Human Soldier
+power=3
+toughness=3
+text=Whenever Haliya enters or attacks, put a +1/+1 counter on target creature you control. -- Whenever one or more creatures you control with +1/+1 counters on them deal combat damage to a player, draw a card.
+auto=counter(1/1) target(creature|mybattlefield)
+auto=@attacking:counter(1/1) target(creature|mybattlefield)
+auto=@combatdamaged(player) from(creature[counter{1/1.1}]|mybattlefield):draw:1 controller
+grade=Borderline
+[/card]
+
+[card]
+id=9050219
+name=Infinite Guideline Station
+rarity=R
+mana={W}{U}{B}{R}{G}
+type=Legendary Artifact
+subtype=Spacecraft
+power=7
+toughness=15
+abilities=flying
+text=When Infinite Guideline Station enters, create a tapped 2/2 colorless Robot artifact creature token for each multicolored permanent you control. -- Station (Tap another creature you control: Put charge counters equal to its power on this Spacecraft. Station only as a sorcery. It's an artifact creature at 12+.) -- 12+ | Flying -- Whenever Infinite Guideline Station attacks, draw a card for each multicolored permanent you control.
+auto=@movedTo(this|mybattlefield):token(Robot^Artifact Creature Robot^2/2)*type:*[multicolor]:mybattlefield
+auto=@attacking:draw:type:*[multicolor]:mybattlefield
+auto={T(other creature|mybattlefield)}:counter(0/0,storedpower,Charge) assorcery
+auto=this(counter{0/0.1.Charge}>=12) becomes(Artifact Creature)
+grade=Borderline
+[/card]
+
+[card]
+id=9050220
+name=Interceptor Mechan
+rarity=U
+mana={2}{B}{R}
+type=Artifact Creature
+subtype=Robot
+power=2
+toughness=2
+abilities=flying
+text=Flying -- When this creature enters, return target artifact or creature card from your graveyard to your hand. -- Void — At the beginning of your end step, if a nonland permanent left the battlefield this turn or a spell was warped this turn, put a +1/+1 counter on this creature.
+auto=moveTo(myhand) target(artifact,creature|mygraveyard)
+auto=@each my end restriction{deadpermanent}:counter(1/1)
+grade=Borderline
+[/card]
+
+[card]
+id=9050221
+name=Mm'menon, Uthros Exile
+rarity=U
+mana={1}{U}{R}
+type=Legendary Creature
+subtype=Jellyfish Advisor
+power=1
+toughness=3
+abilities=flying
+text=Flying -- Whenever an artifact you control enters, put a +1/+1 counter on target creature.
+auto=@movedTo(artifact|mybattlefield):counter(1/1) target(creature)
+grade=Borderline
+[/card]
+
+[card]
+id=9050222
+name=Mutinous Massacre
+rarity=R
+mana={3}{B}{B}{R}{R}
+type=Sorcery
+text=Choose odd or even. Destroy each creature with mana value of the chosen quality. Then gain control of all creatures until end of turn. Untap them. They gain haste until end of turn. (Zero is even.)
+auto=all(creature) destroy
+grade=Borderline
+[/card]
+
+[card]
+id=9050223
+name=Pinnacle Emissary
+rarity=R
+mana={1}{U}{R}
+type=Artifact Creature
+subtype=Robot
+power=3
+toughness=3
+abilities=canplayfromexile
+text=Whenever you cast an artifact spell, create a 1/1 colorless Drone artifact creature token with flying and "This token can block only creatures with flying." -- Warp {U/R} (You may cast this card from your hand for its warp cost. Exile this creature at the beginning of the next end step, then you may cast it from exile on a later turn.)
+other={U/R} name(Warp)
+auto=@movedto(artifact|mystack):token(Drone^Artifact Creature Drone^1/1^flying)
+auto=alternative transforms((,newability[@next end:moveto(exile) all(this)])) forever
+grade=Borderline
+[/card]
+
+[card]
+id=9050224
+name=Ragost, Deft Gastronaut
+rarity=R
+mana={R}{W}
+type=Legendary Creature
+subtype=Lobster Citizen
+power=2
+toughness=2
+text=Artifacts you control are Foods in addition to their other types and have "{2}, {T}, Sacrifice this artifact: You gain 3 life." -- {1}, {T}, Sacrifice a Food: Ragost deals 3 damage to each opponent. -- At the beginning of each end step, if you gained life this turn, untap Ragost.
+auto=lord(artifact|mybattlefield) transforms((,addtype(Food),newability[{2}{T}{S}:life:3]))
+auto={1}{T}{S(Food|mybattlefield)}:damage:3 all(opponent)
+auto=@each end restriction{compare(lifegain)~morethan~0}:untap all(this)
+grade=Borderline
+[/card]
+
+[card]
+id=9050225
+name=Sami, Ship's Engineer
+rarity=U
+mana={2}{R}{W}
+type=Legendary Creature
+subtype=Human Artificer
+power=2
+toughness=4
+text=At the beginning of your end step, if you control two or more tapped creatures, create a tapped 2/2 colorless Robot artifact creature token.
+auto=@my endofturn:if type(creature[tapped]|myBattlefield)~morethan~1 then token(Robot^Artifact Creature Robot^2/2)
+grade=Borderline
+[/card]
+
+[card]
+id=9050226
+name=Sami, Wildcat Captain
+rarity=M
+mana={4}{R}{W}
+type=Legendary Creature
+subtype=Human Artificer Rogue
+power=4
+toughness=4
+abilities=vigilance,double strike
+text=Double strike, vigilance -- Spells you cast have affinity for artifacts. (They cost {1} less to cast for each artifact you control.)
+auto=lord(*[-land]|myhand) changecost(colorless:-cardcounttypeartifact)
+grade=Borderline
+[/card]
+
+[card]
+id=9050227
+name=Seedship Broodtender
+rarity=U
+mana={B}{G}
+type=Creature
+subtype=Insect Citizen
+power=2
+toughness=3
+text=When this creature enters, mill three cards. (Put the top three cards of your library into your graveyard.) -- {3}{B}{G}, Sacrifice this creature: Return target creature or Spacecraft card from your graveyard to the battlefield. Activate only as a sorcery.
+auto=deplete:3 controller
+auto={3}{B}{G}:moveTo(mybattlefield) target(creature,spacecraft|mygraveyard) && sacrifice
+grade=Borderline
+[/card]
+
+[card]
+id=9050228
+name=Singularity Rupture
+rarity=R
+mana={3}{U}{B}{B}
+type=Sorcery
+text=Destroy all creatures, then any number of target players each mill half their library, rounded down.
+target=player
+auto=all(creature) destroy
+auto=deplete:halfdowntype:*:targetedpersonslibrary
+grade=Borderline
+[/card]
+
+[card]
+id=9050229
+name=Space-Time Anomaly
+rarity=R
+mana={2}{W}{U}
+type=Sorcery
+text=Target player mills cards equal to your life total.
+target=player
+auto=deplete:lifetotal
+grade=Borderline
+[/card]
+
+[card]
+id=9050230
+name=Station Monitor
+rarity=U
+mana={W}{U}
+type=Creature
+subtype=Lizard Artificer
+power=2
+toughness=2
+text=Whenever you cast your second spell each turn, create a 1/1 colorless Drone artifact creature token with flying and "This token can block only creatures with flying."
+auto=@movedto(*|mystack) restriction{thisturn(*|mystack)~equalto~1}:token(Drone^Artifact Creature Drone^1/1^flying)
+grade=Borderline
+[/card]
+
+[card]
+id=9050231
+name=Syr Vondam, Sunstar Exemplar
+rarity=R
+mana={W}{B}
+type=Legendary Creature
+subtype=Human Knight
+power=2
+toughness=2
+abilities=vigilance,menace
+text=Vigilance, menace -- Whenever another creature you control dies or is put into exile, put a +1/+1 counter on Syr Vondam and you gain 1 life. -- When Syr Vondam dies or is put into exile while its power is 4 or greater, destroy up to one target nonland permanent.
+auto=@movedTo(creature|graveyard) from(mybattlefield):counter(1/1) && life:1 controller
+auto=@movedTo(creature|exile) from(mybattlefield):counter(1/1) && life:1 controller
+auto=@movedTo(this|graveyard) from(mybattlefield) restriction{compare(power)~morethan~3}:destroy target(<upto:1>*[-land])
+auto=@movedTo(this|exile) from(mybattlefield) restriction{compare(power)~morethan~3}:destroy target(<upto:1>*[-land])
+grade=Borderline
+[/card]
+
+[card]
+id=9050232
+name=Syr Vondam, the Lucent
+rarity=U
+mana={2}{W}{B}{B}
+type=Legendary Creature
+subtype=Human Knight
+power=4
+toughness=4
+abilities=lifelink,deathtouch
+text=Deathtouch, lifelink -- Whenever Syr Vondam enters or attacks, other creatures you control get +1/+0 and gain deathtouch until end of turn.
+auto=@attacking:all(creature|mybattlefield) 1/0 ueot
+auto=@attacking:all(creature|mybattlefield) deathtouch ueot
+grade=Borderline
+[/card]
+
+[card]
+id=9050233
+name=Tannuk, Memorial Ensign
+rarity=U
+mana={1}{R}{G}
+type=Legendary Creature
+subtype=Kavu Pilot
+power=2
+toughness=4
+text=Landfall — Whenever a land you control enters, Tannuk deals 1 damage to each opponent. If this is the second time this ability has resolved this turn, draw a card.
+auto=@movedTo(land|mybattlefield):damage:1 opponent
+auto=@movedTo(land|mybattlefield) restriction{thisturn(land|mybattlefield)~equalto~1}:draw:1 controller
+grade=Borderline
+[/card]
+
+[card]
+id=9050234
+name=All-Fates Scroll
+rarity=U
+mana={3}
+type=Artifact
+text={T}: Add one mana of any color. -- {7}, {T}, Sacrifice this artifact: Draw X cards, where X is the number of differently named lands you control.
+auto={T}:_MANAOFANYCOLOR_
+auto={7}{T}:draw:diffcardcounttypeland
+grade=Borderline
+[/card]
+
+[card]
+id=9050235
+name=Bygone Colossus
+rarity=U
+mana={9}
+type=Artifact Creature
+subtype=Robot Giant
+power=9
+toughness=9
+abilities=canplayfromexile
+text=Warp {3} (You may cast this card from your hand for its warp cost. Exile this creature at the beginning of the next end step, then you may cast it from exile on a later turn.)
+other={3} name(Warp)
+auto=alternative transforms((,newability[@next end:moveto(exile) all(this)])) forever
+grade=Borderline
+[/card]
+
+[card]
+id=9050236
+name=Chrome Companion
+rarity=C
+mana={2}
+type=Artifact Creature
+subtype=Dog
+power=2
+toughness=1
+text=Whenever this creature becomes tapped, you gain 1 life. -- {2}, {T}: Put target card from a graveyard on the bottom of its owner's library.
+auto=@tapped(this):life:1 controller
+auto={2}{T}:target(*|graveyard) bottomoflibrary
+grade=Borderline
+[/card]
+
+[card]
+id=9050237
+name=Dauntless Scrapbot
+rarity=U
+mana={3}
+type=Artifact Creature
+subtype=Robot
+power=3
+toughness=1
+text=When this creature enters, exile each opponent's graveyard. Create a Lander token. (It's an artifact with "{2}, {T}, Sacrifice this token: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle.")
+auto=all(*|opponentgraveyard) moveTo(exile)
+auto=token(Lander^Lander Artifact^0/0) and!( transforms((,newability[{2}{T}{S}:notaTarget(land[basic]|myLibrary) moveTo(myBattlefield)])) forever )!
+grade=Borderline
+[/card]
+
+[card]
+id=9050238
+name=Dawnsire, Sunstar Dreadnought
+rarity=M
+mana={5}
+type=Legendary Artifact
+subtype=Spacecraft
+power=20
+toughness=20
+abilities=flying
+text=Station (Tap another creature you control: Put charge counters equal to its power on this Spacecraft. Station only as a sorcery. It's an artifact creature at 20+.) -- 10+ | Whenever you attack, Dawnsire deals 100 damage to up to one target creature or planeswalker. -- 20+ | Flying
+auto={T(other creature|mybattlefield)}:counter(0/0,storedpower,Charge) assorcery
+auto=this(counter{0/0.1.Charge}>=20) becomes(Artifact Creature)
+auto=this(counter{0/0.1.Charge}>=10) @my combatbegins:may damage:100 target(<upto:1>creature,planeswalker)
+grade=Borderline
+[/card]
+
+[card]
+id=9050239
+name=The Dominion Bracelet
+rarity=M
+mana={2}
+type=Legendary Artifact
+subtype=Equipment
+text=Equipped creature gets +1/+1 and has "{15}, Exile The Dominion Bracelet: You control target opponent during their next turn. This ability costs {X} less to activate, where X is this creature's power. Activate only as a sorcery." (You see all cards that player could see and make all decisions for them.) -- Equip {1}
+auto={1}:equip
+auto=teach(creature) 1/1
+grade=Borderline
+[/card]
+
+[card]
+id=9050240
+name=The Endstone
+rarity=M
+mana={7}
+type=Legendary Artifact
+text=Whenever you play a land or cast a spell, draw a card. -- At the beginning of your end step, your life total becomes half your starting life total, rounded up.
+auto=@movedto(*|mystack):draw:1 controller
+auto=@movedTo(land|mybattlefield):draw:1 controller
+auto=@each my end:lifeset:halfupstartinglife controller
+grade=Borderline
+[/card]
+
+[card]
+id=9050241
+name=The Eternity Elevator
+rarity=R
+mana={5}
+type=Legendary Artifact
+subtype=Spacecraft
+text={T}: Add {C}{C}{C}. -- Station (Tap another creature you control: Put charge counters equal to its power on this Spacecraft. Station only as a sorcery.) -- 20+ | {T}: Add X mana of any one color, where X is the number of charge counters on The Eternity Elevator.
+auto={T}:add{c}{c}{c}
+auto={T(other creature|mybattlefield)}:counter(0/0,storedpower,Charge) assorcery
+auto=this(counter{0/0.1.Charge}>=20) {T}:thisforeach(counter{0/0.1.Charge}) add{W}
+auto=this(counter{0/0.1.Charge}>=20) {T}:thisforeach(counter{0/0.1.Charge}) add{U}
+auto=this(counter{0/0.1.Charge}>=20) {T}:thisforeach(counter{0/0.1.Charge}) add{B}
+auto=this(counter{0/0.1.Charge}>=20) {T}:thisforeach(counter{0/0.1.Charge}) add{R}
+auto=this(counter{0/0.1.Charge}>=20) {T}:thisforeach(counter{0/0.1.Charge}) add{G}
+grade=Borderline
+[/card]
+
+[card]
+id=9050242
+name=Extinguisher Battleship
+rarity=R
+mana={8}
+type=Artifact
+subtype=Spacecraft
+power=10
+toughness=10
+abilities=flying,trample
+text=When this Spacecraft enters, destroy target noncreature permanent. Then this Spacecraft deals 4 damage to each creature. -- Station (Tap another creature you control: Put charge counters equal to its power on this Spacecraft. Station only as a sorcery. It's an artifact creature at 5+.) -- 5+ | Flying, trample
+auto=destroy target(*[-creature]) && all(creature) damage:4
+auto={T(other creature|mybattlefield)}:counter(0/0,storedpower,Charge) assorcery
+auto=this(counter{0/0.1.Charge}>=5) becomes(Artifact Creature)
+grade=Borderline
+[/card]
+
+[card]
+id=9050243
+name=Nutrient Block
+rarity=C
+mana={1}
+type=Artifact
+subtype=Food
+abilities=indestructible
+text=Indestructible (Effects that say "destroy" don't destroy this artifact.) -- {2}, {T}, Sacrifice this artifact: You gain 3 life. -- When this artifact is put into a graveyard from the battlefield, draw a card.
+auto={2}{T}{S}:life:3 controller
+auto=@movedTo(this|graveyard):draw:1
+grade=Borderline
+[/card]
+
+[card]
+id=9050244
+name=Pinnacle Kill-Ship
+rarity=C
+mana={7}
+type=Artifact
+subtype=Spacecraft
+power=7
+toughness=7
+abilities=flying
+text=When this Spacecraft enters, it deals 10 damage to up to one target creature. -- Station (Tap another creature you control: Put charge counters equal to its power on this Spacecraft. Station only as a sorcery. It's an artifact creature at 7+.) -- 7+ | Flying
+auto=may damage:10 target(creature)
+auto={T(other creature|mybattlefield)}:counter(0/0,storedpower,Charge) assorcery
+auto=this(counter{0/0.1.Charge}>=7) becomes(Artifact Creature)
+grade=Borderline
+[/card]
+
+[card]
+id=9050245
+name=Survey Mechan
+rarity=U
+mana={4}
+type=Artifact Creature
+subtype=Robot
+power=1
+toughness=3
+abilities=flying,hexproof
+text=Flying -- Hexproof (This creature can't be the target of spells or abilities your opponents control.) -- {10}, Sacrifice this creature: It deals 3 damage to any target. Target player draws three cards and gains 3 life. This ability costs {X} less to activate, where X is the number of differently named lands you control.
+auto={10}{S}:damage:3 target(anytarget) && draw:3 controller && life:3 controller reducecost({1}|distinctnames:land)
+grade=Borderline
+[/card]
+
+[card]
+id=9050246
+name=Thaumaton Torpedo
+rarity=C
+mana={1}
+type=Artifact
+text={6}, {T}, Sacrifice this artifact: Destroy target nonland permanent. This ability costs {3} less to activate if you attacked with a Spacecraft this turn.
+auto={6}{T}{S}:destroy target(*[-land]) reducecost({3}|atleast1pattackedcount)
+grade=Borderline
+[/card]
+
+[card]
+id=9050247
+name=Thrumming Hivepool
+rarity=R
+mana={6}
+type=Artifact
+text=Affinity for Slivers (This spell costs {1} less to cast for each Sliver you control.) -- Slivers you control have double strike and haste. -- At the beginning of your upkeep, create two 1/1 colorless Sliver creature tokens.
+anyzone=affinity(sliver|mybattlefield) reduce({1})
+auto=@my upkeep:token(Sliver,creature sliver,1/1) *2
+auto=lord(sliver|mybattlefield) double strike
+auto=lord(sliver|mybattlefield) haste
+grade=Borderline
+[/card]
+
+[card]
+id=9050248
+name=Virulent Silencer
+rarity=U
+mana={3}
+type=Artifact Creature
+subtype=Robot Assassin
+power=2
+toughness=3
+text=Whenever a nontoken artifact creature you control deals combat damage to a player, that player gets two poison counters. (A player with ten or more poison counters loses the game.)
+auto=@combatdamaged(player) from(artifact creature[-token]|mybattlefield):alterpoison:2 opponent
+grade=Borderline
+[/card]
+
+[card]
+id=9050249
+name=Wurmwall Sweeper
+rarity=C
+mana={2}
+type=Artifact
+subtype=Spacecraft
+power=2
+toughness=2
+abilities=flying
+text=When this Spacecraft enters, surveil 2. -- Station (Tap another creature you control: Put charge counters equal to its power on this Spacecraft. Station only as a sorcery. It's an artifact creature at 4+.) -- 4+ | Flying
+auto=_SURVEIL2_
+auto={T(other creature|mybattlefield)}:counter(0/0,storedpower,Charge) assorcery
+auto=this(counter{0/0.1.Charge}>=4) becomes(Artifact Creature)
+grade=Borderline
+[/card]
+
+[card]
+id=9050250
+name=Adagia, Windswept Bastion
+rarity=M
+type=Land
+subtype=Planet
+text=This land enters tapped. -- {T}: Add {W}. -- Station (Tap another creature you control: Put charge counters equal to its power on this Planet. Station only as a sorcery.) -- 12+ | {3}{W}, {T}: Create a token that's a copy of target artifact or enchantment you control, except it's legendary. Activate only as a sorcery.
+auto=tap(noevent)
+auto={T}:add{W}
+auto={T(other creature|mybattlefield)}:counter(0/0,storedpower,Charge) assorcery
+auto=this(counter{0/0.1.Charge}>=12) {3}{W}{T}:target(artifact,enchantment|mybattlefield) transforms((,newability[clone controller])) assorcery
+grade=Borderline
+[/card]
+
+[card]
+primitive=Breeding Pool
+id=9050251
+rarity=R
+[/card]
+
+[card]
+id=9050252
+name=Command Bridge
+rarity=C
+type=Land
+text=This land enters tapped. -- When this land enters, sacrifice it unless you tap an untapped permanent you control. -- {T}: Add one mana of any color.
+auto=tap(noevent)
+auto={T}:_MANAOFANYCOLOR_
+grade=Borderline
+[/card]
+
+[card]
+id=9050253
+name=Evendo, Waking Haven
+rarity=M
+type=Land
+subtype=Planet
+text=This land enters tapped. -- {T}: Add {G}. -- Station (Tap another creature you control: Put charge counters equal to its power on this Planet. Station only as a sorcery.) -- 12+ | {G}, {T}: Add {G} for each creature you control.
+auto=tap(noevent)
+auto={T}:add{G}
+auto={T(other creature|mybattlefield)}:counter(0/0,storedpower,Charge) assorcery
+auto=this(counter{0/0.1.Charge}>=12) {G}{T}:foreach(creature|mybattlefield) add{G}
+grade=Borderline
+[/card]
+
+[card]
+primitive=Godless Shrine
+id=9050254
+rarity=R
+[/card]
+
+[card]
+id=9050255
+name=Kavaron, Memorial World
+rarity=M
+type=Land
+subtype=Planet
+text=This land enters tapped. -- {T}: Add {R}. -- Station (Tap another creature you control: Put charge counters equal to its power on this Planet. Station only as a sorcery.) -- 12+ | {1}{R}, {T}, Sacrifice a land: Create a 2/2 colorless Robot artifact creature token, then creatures you control get +1/+0 and gain haste until end of turn.
+auto=tap(noevent)
+auto={T}:add{R}
+auto={T(other creature|mybattlefield)}:counter(0/0,storedpower,Charge) assorcery
+auto=this(counter{0/0.1.Charge}>=12) {1}{R}{T}{S(land|mybattlefield)}:token(Robot^Artifact Creature Robot^2/2) && all(creature|mybattlefield) 1/0 ueot && all(creature|mybattlefield) haste ueot
+grade=Borderline
+[/card]
+
+[card]
+primitive=Sacred Foundry
+id=9050256
+rarity=R
+[/card]
+
+[card]
+id=9050257
+name=Secluded Starforge
+rarity=R
+type=Land
+text={T}: Add {C}. -- {2}, {T}, Tap X untapped artifacts you control: Target creature gets +X/+0 until end of turn. Activate only as a sorcery. -- {5}, {T}: Create a 2/2 colorless Robot artifact creature token.
+auto={T}:add{c}
+auto={5}{T}:token(Robot^Artifact Creature Robot^2/2)
+auto={2}{T}{T(artifact[-tapped]|mybattlefield)}:target(creature) 1/0 ueot assorcery
+auto={2}{T}{T(artifact[-tapped]|mybattlefield)}{T(artifact[-tapped]|mybattlefield)}:target(creature) 2/0 ueot assorcery
+auto={2}{T}{T(artifact[-tapped]|mybattlefield)}{T(artifact[-tapped]|mybattlefield)}{T(artifact[-tapped]|mybattlefield)}:target(creature) 3/0 ueot assorcery
+auto={2}{T}{T(artifact[-tapped]|mybattlefield)}{T(artifact[-tapped]|mybattlefield)}{T(artifact[-tapped]|mybattlefield)}{T(artifact[-tapped]|mybattlefield)}:target(creature) 4/0 ueot assorcery
+auto={2}{T}{T(artifact[-tapped]|mybattlefield)}{T(artifact[-tapped]|mybattlefield)}{T(artifact[-tapped]|mybattlefield)}{T(artifact[-tapped]|mybattlefield)}{T(artifact[-tapped]|mybattlefield)}:target(creature) 5/0 ueot assorcery
+auto={2}{T}{T(artifact[-tapped]|mybattlefield)}{T(artifact[-tapped]|mybattlefield)}{T(artifact[-tapped]|mybattlefield)}{T(artifact[-tapped]|mybattlefield)}{T(artifact[-tapped]|mybattlefield)}{T(artifact[-tapped]|mybattlefield)}:target(creature) 6/0 ueot assorcery
+auto={2}{T}{T(artifact[-tapped]|mybattlefield)}{T(artifact[-tapped]|mybattlefield)}{T(artifact[-tapped]|mybattlefield)}{T(artifact[-tapped]|mybattlefield)}{T(artifact[-tapped]|mybattlefield)}{T(artifact[-tapped]|mybattlefield)}{T(artifact[-tapped]|mybattlefield)}:target(creature) 7/0 ueot assorcery
+auto={2}{T}{T(artifact[-tapped]|mybattlefield)}{T(artifact[-tapped]|mybattlefield)}{T(artifact[-tapped]|mybattlefield)}{T(artifact[-tapped]|mybattlefield)}{T(artifact[-tapped]|mybattlefield)}{T(artifact[-tapped]|mybattlefield)}{T(artifact[-tapped]|mybattlefield)}{T(artifact[-tapped]|mybattlefield)}:target(creature) 8/0 ueot assorcery
+auto={2}{T}{T(artifact[-tapped]|mybattlefield)}{T(artifact[-tapped]|mybattlefield)}{T(artifact[-tapped]|mybattlefield)}{T(artifact[-tapped]|mybattlefield)}{T(artifact[-tapped]|mybattlefield)}{T(artifact[-tapped]|mybattlefield)}{T(artifact[-tapped]|mybattlefield)}{T(artifact[-tapped]|mybattlefield)}{T(artifact[-tapped]|mybattlefield)}:target(creature) 9/0 ueot assorcery
+auto={2}{T}{T(artifact[-tapped]|mybattlefield)}{T(artifact[-tapped]|mybattlefield)}{T(artifact[-tapped]|mybattlefield)}{T(artifact[-tapped]|mybattlefield)}{T(artifact[-tapped]|mybattlefield)}{T(artifact[-tapped]|mybattlefield)}{T(artifact[-tapped]|mybattlefield)}{T(artifact[-tapped]|mybattlefield)}{T(artifact[-tapped]|mybattlefield)}{T(artifact[-tapped]|mybattlefield)}:target(creature) 10/0 ueot assorcery
+auto={2}{T}{T(artifact[-tapped]|mybattlefield)}{T(artifact[-tapped]|mybattlefield)}{T(artifact[-tapped]|mybattlefield)}{T(artifact[-tapped]|mybattlefield)}{T(artifact[-tapped]|mybattlefield)}{T(artifact[-tapped]|mybattlefield)}{T(artifact[-tapped]|mybattlefield)}{T(artifact[-tapped]|mybattlefield)}{T(artifact[-tapped]|mybattlefield)}{T(artifact[-tapped]|mybattlefield)}{T(artifact[-tapped]|mybattlefield)}:target(creature) 11/0 ueot assorcery
+auto={2}{T}{T(artifact[-tapped]|mybattlefield)}{T(artifact[-tapped]|mybattlefield)}{T(artifact[-tapped]|mybattlefield)}{T(artifact[-tapped]|mybattlefield)}{T(artifact[-tapped]|mybattlefield)}{T(artifact[-tapped]|mybattlefield)}{T(artifact[-tapped]|mybattlefield)}{T(artifact[-tapped]|mybattlefield)}{T(artifact[-tapped]|mybattlefield)}{T(artifact[-tapped]|mybattlefield)}{T(artifact[-tapped]|mybattlefield)}{T(artifact[-tapped]|mybattlefield)}:target(creature) 12/0 ueot assorcery
+grade=Borderline
+[/card]
+
+[card]
+primitive=Stomping Ground
+id=9050258
+rarity=R
+[/card]
+
+[card]
+id=9050259
+name=Susur Secundi, Void Altar
+rarity=M
+type=Land
+subtype=Planet
+text=This land enters tapped. -- {T}: Add {B}. -- Station (Tap another creature you control: Put charge counters equal to its power on this Planet. Station only as a sorcery.) -- 12+ | {1}{B}, {T}, Pay 2 life, Sacrifice a creature: Draw cards equal to the sacrificed creature's power. Activate only as a sorcery.
+auto=tap(noevent)
+auto={T}:add{B}
+auto={T(other creature|mybattlefield)}:counter(0/0,storedpower,Charge) assorcery
+auto=this(counter{0/0.1.Charge}>=12) {1}{B}{T}{l:2}{S(creature|mybattlefield)}:draw:storedpower controller assorcery
+grade=Borderline
+[/card]
+
+[card]
+id=9050260
+name=Uthros, Titanic Godcore
+rarity=M
+type=Land
+subtype=Planet
+text=This land enters tapped. -- {T}: Add {U}. -- Station (Tap another creature you control: Put charge counters equal to its power on this Planet. Station only as a sorcery.) -- 12+ | {U}, {T}: Add {U} for each artifact you control.
+auto=tap(noevent)
+auto={T}:add{U}
+auto={T(other creature|mybattlefield)}:counter(0/0,storedpower,Charge) assorcery
+auto=this(counter{0/0.1.Charge}>=12) {U}{T}:foreach(artifact|mybattlefield) add{U}
+grade=Borderline
+[/card]
+
+[card]
+primitive=Watery Grave
+id=9050261
+rarity=R
+[/card]
+
+[card]
+id=9050267
+name=Plains
+rarity=L
+type=Basic Land
+subtype=Plains
+text=({T}: Add {W}.)
+grade=Supported
+[/card]
+
+[card]
+id=9050269
+name=Island
+rarity=L
+type=Basic Land
+subtype=Island
+text=({T}: Add {U}.)
+grade=Supported
+[/card]
+
+[card]
+id=9050271
+name=Swamp
+rarity=L
+type=Basic Land
+subtype=Swamp
+text=({T}: Add {B}.)
+grade=Supported
+[/card]
+
+[card]
+id=9050273
+name=Mountain
+rarity=L
+type=Basic Land
+subtype=Mountain
+text=({T}: Add {R}.)
+grade=Supported
+[/card]
+
+[card]
+id=9050275
+name=Forest
+rarity=L
+type=Basic Land
+subtype=Forest
+text=({T}: Add {G}.)
+grade=Supported
+[/card]

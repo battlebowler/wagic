@@ -1,0 +1,26 @@
+#Seedship Impact mode A (MV<=2): destroy a destructible, ETB-free MV1 artifact (Thaumaton Torpedo) -> destroyed AND a Lander token created. Library has basic Islands to prove the notaTarget LANDER doesn't surface a land prompt at resolution. Cast, pick mode A (choice 0), target Thaumaton Torpedo, resolve.
+[INIT]
+firstmain
+[PLAYER1]
+inplay:Thaumaton Torpedo
+hand:Seedship Impact
+library:Island,Island
+manapool:{1}{G}
+life:20
+[PLAYER2]
+life:20
+[DO]
+Seedship Impact
+choice 0
+Thaumaton Torpedo
+goto secondmain
+[ASSERT]
+secondmain
+[PLAYER1]
+graveyard:Seedship Impact,Thaumaton Torpedo
+inplay:*
+library:*,*
+life:20
+[PLAYER2]
+life:20
+[END]

@@ -1,0 +1,23 @@
+#Lithobraking (instant): "Create a Lander token. Then you may sacrifice an artifact. When you do, deal 2 damage to each creature." P0 has NO artifact, so the optional sacrifice does nothing (AI declines / nothing to sac) and the unconditional Lander is created. Verify the Lander appears (asserted as *).
+[INIT]
+firstmain
+[PLAYER1]
+hand:Lithobraking
+library:Island,Island
+manapool:{2}{R}
+life:20
+[PLAYER2]
+life:20
+[DO]
+Lithobraking
+goto secondmain
+[ASSERT]
+secondmain
+[PLAYER1]
+inplay:*
+graveyard:Lithobraking
+library:*,*
+life:20
+[PLAYER2]
+life:20
+[END]

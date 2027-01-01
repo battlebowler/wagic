@@ -1,0 +1,25 @@
+#DUAL-SUN case B (ontarget): Lightstall (NO counter) in play, cast Dual-Sun (target= header), target it -> no counter -> NO draw. library stays 3.
+[INIT]
+firstmain
+[PLAYER1]
+inplay:Lightstall Inquisitor
+hand:Dual-Sun Technique
+library:Forest,Forest,Forest
+manapool:{1}{W}
+life:20
+[PLAYER2]
+life:20
+[DO]
+Dual-Sun Technique
+Lightstall Inquisitor
+goto secondmain
+[ASSERT]
+secondmain
+[PLAYER1]
+inplay:Lightstall Inquisitor
+graveyard:Dual-Sun Technique
+library:Forest,Forest,Forest
+life:20
+[PLAYER2]
+life:20
+[END]

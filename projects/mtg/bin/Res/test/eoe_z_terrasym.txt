@@ -1,0 +1,24 @@
+#TERRASYMBIOSIS draw-that-many: Terrasymbiosis in play; cast Blade of the Swarm (ETB puts 2 +1/+1 counters on itself) -> trigger draws THAT MANY = 2. library 5->3, hand gets 2.
+[INIT]
+firstmain
+[PLAYER1]
+inplay:Terrasymbiosis
+hand:Blade of the Swarm
+library:Forest,Forest,Forest,Forest,Forest
+manapool:{3}{B}
+life:20
+[PLAYER2]
+life:20
+[DO]
+Blade of the Swarm
+goto secondmain
+[ASSERT]
+secondmain
+[PLAYER1]
+inplay:Terrasymbiosis,Blade of the Swarm
+library:Forest,Forest,Forest
+hand:*,*
+life:20
+[PLAYER2]
+life:20
+[END]

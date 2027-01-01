@@ -1,0 +1,26 @@
+#Systems Override: gain control of target artifact/creature until EOT, untap, haste, +10 Charge if Spacecraft.
+#Verifies the STEAL still resolves after adding counter(0/0,10,Charge) in the and!-block (guards against a parse break).
+#P1 casts it on P2's Grizzly Bears (296704) -> Grizzly moves to P1's battlefield this turn (returns to P2 at end step).
+#Charge counters are not zone-assertable; this test only guards that the effect didn't break. Assert at secondmain (pre-end), so the stolen creature is still under P1.
+[INIT]
+firstmain
+[PLAYER1]
+hand:9050161
+manapool:{10}{U}{U}{R}{R}
+life:20
+[PLAYER2]
+inplay:296704
+life:20
+[DO]
+9050161
+296704
+goto secondmain
+[ASSERT]
+secondmain
+[PLAYER1]
+inplay:296704
+graveyard:9050161
+life:20
+[PLAYER2]
+life:20
+[END]

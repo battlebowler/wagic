@@ -1,0 +1,21 @@
+#Weftwalking ETB: shuffle hand+GY into library, draw 7. hand 3->(cast)2 ->lib; GY1->lib; draw7. Final hand=7, GY empty, lib 10+2+1-7=6.
+[INIT]
+secondmain
+[PLAYER1]
+hand:Weftwalking,Forest,Forest
+graveyard:Island
+library:Mountain,Mountain,Mountain,Mountain,Mountain,Mountain,Mountain,Mountain,Mountain,Mountain
+manapool:{4}{U}{U}
+life:20
+[PLAYER2]
+life:20
+[DO]
+Weftwalking
+goto secondmain
+[ASSERT]
+secondmain
+[PLAYER1]
+inplay:Weftwalking
+hand:*,*,*,*,*,*,*
+library:*,*,*,*,*,*
+[END]

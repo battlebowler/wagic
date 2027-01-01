@@ -1,0 +1,22 @@
+#MIGHTFORM Harmonizer (dynamicability double-power): landfall doubles target creature's power UEOT. Mightform (4/4) is the ONLY creature (forced target); play Forest -> power 4->8 -> Mightform attacks -> P2 20->12.
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+inplay:Mightform Harmonizer
+hand:Forest
+life:20
+[PLAYER2]
+life:20
+[DO]
+Forest
+goto combatattackers
+Mightform Harmonizer
+goto secondmain
+[ASSERT]
+secondmain
+[PLAYER1]
+inplay:Mightform Harmonizer,Forest
+life:20
+[PLAYER2]
+life:12
+[END]

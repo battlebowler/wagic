@@ -1,0 +1,1262 @@
+[meta]
+name=Edge of Eternities Commander
+author=battlebowler
+orderindex=EOC
+year=2025-08-01
+total=171
+[/meta]
+
+# ============================================================================
+# Edge of Eternities Commander (EOC) for Wagic. Card data from Scryfall (set "eoc").
+# IDs = 9051000 + collector number. Images (optional) go here as <id>.jpg
+# (200x285) + thumbnails/<id>.jpg (45x64).
+#
+# 140 reprints are referenced by primitive= (proven rules from the primitives DB).
+# 31 cards are EOC-exclusive or new-to-Wagic and are scripted inline below.
+# grade=Supported/Borderline load by default; grade=Unsupported cards are
+# SCAFFOLDS (correct stats + oracle text + engine-supported keywords, rules not
+# yet scripted). EOC reuses the EOE engine mechanics (Station/Spacecraft, Landers).
+# ============================================================================
+
+[card]
+id=9051001
+name=Hearthhull, the Worldseed
+rarity=M
+mana={1}{B}{R}{G}
+type=Legendary Artifact
+subtype=Spacecraft
+power=6
+toughness=7
+abilities=flying,vigilance,haste
+text=Station (Tap another creature you control: Put charge counters equal to its power on this Spacecraft. Station only as a sorcery. It's an artifact creature at 8+.) -- 2+ | {1}, {T}, Sacrifice a land: Draw two cards. You may play an additional land this turn. -- 8+ | Flying, vigilance, haste -- Whenever you sacrifice a land, each opponent loses 2 life.
+auto={T(other creature|mybattlefield)}:counter(0/0,storedpower,Charge) assorcery
+auto=this(counter{0/0.1.Charge}>=8) becomes(Artifact Creature)
+auto=this(counter{0/0.1.Charge}>=2) {1}{T}{S(land|mybattlefield)}:draw:2 && maxPlay(land)+1 ueot
+auto=@sacrificed(land|mybattlefield):life:-2 opponent
+grade=Borderline
+[/card]
+
+[card]
+id=9051002
+name=Inspirit, Flagship Vessel
+rarity=M
+mana={U}{R}{W}
+type=Legendary Artifact
+subtype=Spacecraft
+power=5
+toughness=5
+abilities=flying
+text=Station (Tap another creature you control: Put charge counters equal to its power on this Spacecraft. Station only as a sorcery. It's an artifact creature at 8+.) -- 1+ | At the beginning of combat on your turn, put your choice of a +1/+1 counter or two charge counters on up to one other target artifact. -- 8+ | Flying -- Other artifacts you control have hexproof and indestructible.
+auto={T(other creature|mybattlefield)}:counter(0/0,storedpower,Charge) assorcery
+auto=this(counter{0/0.1.Charge}>=8) becomes(Artifact Creature)
+auto=this(counter{0/0.1.Charge}>=1) @my combatbegins:may counter(0/0,2,Charge) target(<upto:1>other artifact|mybattlefield)
+auto=this(counter{0/0.1.Charge}>=8) lord(other artifact|mybattlefield) indestructible
+auto=this(counter{0/0.1.Charge}>=8) lord(other artifact|mybattlefield) hexproof
+grade=Borderline
+[/card]
+
+[card]
+id=9051003
+name=Kilo, Apogee Mind
+rarity=M
+mana={U}{R}{W}
+type=Legendary Artifact Creature
+subtype=Robot Artificer
+power=3
+toughness=3
+abilities=haste
+text=Haste -- Whenever Kilo becomes tapped, proliferate. (Choose any number of permanents and/or players, then give each another counter of each kind already there.)
+auto=@tapped(this):_PROLIFERATE_
+grade=Borderline
+[/card]
+
+[card]
+id=9051004
+name=Szarel, Genesis Shepherd
+rarity=M
+mana={2}{B}{R}{G}
+type=Legendary Creature
+subtype=Insect Druid
+power=2
+toughness=5
+abilities=flying
+text=Flying -- You may play lands from your graveyard. -- Whenever you sacrifice another nontoken permanent during your turn, put a number of +1/+1 counters equal to Szarel's power on up to one other target creature.
+auto=lord(land|mygraveyard) canPlayFromGraveyard
+auto=@sacrificed(*[-token]|mybattlefield) myturnonly:target(<upto:1>other creature|mybattlefield) dynamicability<!source power countersoneone!>
+grade=Borderline
+[/card]
+
+[card]
+id=9051005
+name=Patrolling Peacemaker
+rarity=R
+mana={2}{W}
+type=Artifact Creature
+subtype=Robot Soldier
+power=0
+toughness=0
+text=This creature enters with two +1/+1 counters on it. -- Whenever an opponent commits a crime, proliferate. (They commit a crime if they target an opponent, anything an opponent controls, and/or cards in an opponent's graveyard. To proliferate, you choose any number of permanents and/or players, then give each another counter of each kind already there.)
+auto=counter(1/1,2)
+grade=Borderline
+[/card]
+
+[card]
+id=9051006
+name=Insight Engine
+rarity=R
+mana={2}{U}
+type=Artifact
+text={2}, {T}: Put a charge counter on this artifact, then draw a card for each charge counter on it.
+auto={2}{T}:counter(0/0,1,Charge) all(this) && thisforeach(counter{0/0.1.Charge}) draw:1 controller
+grade=Borderline
+[/card]
+
+[card]
+id=9051007
+name=Uthros Research Craft
+rarity=R
+mana={2}{U}
+type=Artifact
+subtype=Spacecraft
+power=0
+toughness=8
+abilities=flying
+text=Station (Tap another creature you control: Put charge counters equal to its power on this Spacecraft. Station only as a sorcery. It's an artifact creature at 12+.) -- 3+ | Whenever you cast an artifact spell, draw a card. Put a charge counter on this Spacecraft. -- 12+ | Flying -- This Spacecraft gets +1/+0 for each artifact you control.
+auto={T(other creature|mybattlefield)}:counter(0/0,storedpower,Charge) assorcery
+auto=this(counter{0/0.1.Charge}>=12) becomes(Artifact Creature)
+auto=this(counter{0/0.1.Charge}>=3) @movedTo(artifact|mystack):draw:1 && counter(0/0,1,Charge) all(this)
+grade=Borderline
+[/card]
+
+[card]
+id=9051008
+name=Eumidian Wastewaker
+rarity=R
+mana={2}{B}{B}
+type=Creature
+subtype=Insect Cleric
+power=4
+toughness=4
+text=Whenever this creature attacks, you and defending player each discard a card or sacrifice a permanent. You draw a card for each land card put into a graveyard this way. -- Encore {6}{B}{B} ({6}{B}{B}, Exile this card from your graveyard: For each opponent, create a token copy that attacks that opponent this turn if able. They gain haste. Sacrifice them at the beginning of the next end step. Activate only as a sorcery.)
+grade=Unsupported
+[/card]
+
+[card]
+id=9051009
+name=Depthshaker Titan
+rarity=R
+mana={5}{R}{R}
+type=Artifact Creature
+subtype=Robot
+power=5
+toughness=5
+text=When this creature enters, any number of target noncreature artifacts you control become 3/3 artifact creatures. Sacrifice them at the beginning of the next end step. -- Each artifact creature you control has melee, trample, and haste. (Whenever a creature with melee attacks, it gets +1/+1 until end of turn for each opponent you attacked this combat.)
+grade=Unsupported
+[/card]
+
+[card]
+id=9051010
+name=Evendo Brushrazer
+rarity=R
+mana={2}{R}
+type=Creature
+subtype=Insect Warrior
+power=2
+toughness=2
+text=Whenever you sacrifice a nontoken permanent, exile the top card of your library. -- During your turn, as long as you've sacrificed a nontoken permanent this turn, you may play cards exiled with this creature. -- {T}, Sacrifice a land: Add {R}{R}.
+grade=Unsupported
+[/card]
+
+[card]
+id=9051011
+name=Long-Range Sensor
+rarity=R
+mana={2}{R}
+type=Artifact
+text=Whenever you attack a player, put a charge counter on this artifact. -- {1}, Remove two charge counters from this artifact: Discover 4. Activate only as a sorcery. (Exile cards from the top of your library until you exile a nonland card with mana value 4 or less. Cast it without paying its mana cost or put it into your hand. Put the rest on the bottom in a random order.)
+grade=Unsupported
+[/card]
+
+[card]
+id=9051012
+name=Planetary Annihilation
+rarity=R
+mana={3}{R}{R}
+type=Sorcery
+text=Each player chooses six lands they control, then sacrifices the rest. Planetary Annihilation deals 6 damage to each creature.
+grade=Unsupported
+[/card]
+
+[card]
+id=9051013
+name=Baloth Prime
+rarity=R
+mana={3}{G}
+type=Creature
+subtype=Beast
+power=10
+toughness=10
+text=This creature enters tapped with six stun counters on it. (If a permanent with a stun counter would become untapped, remove one from it instead.) -- Whenever you sacrifice a land, create a tapped 4/4 green Beast creature token and untap this creature. -- {4}, Sacrifice a land: You gain 2 life.
+auto=tap(noevent)
+auto=counter(0/0,6,Stun)
+auto=@sacrificed(land|mybattlefield):token(Beast^Creature Beast^4/4^green) && untap all(this)
+auto={4}{S(land|mybattlefield)}:life:2 controller
+grade=Borderline
+[/card]
+
+[card]
+id=9051014
+name=Exploration Broodship
+rarity=R
+mana={G}
+type=Artifact
+subtype=Spacecraft
+power=4
+toughness=4
+abilities=flying
+text=Station (Tap another creature you control: Put charge counters equal to its power on this Spacecraft. Station only as a sorcery. It's an artifact creature at 8+.) -- 3+ | You may play an additional land on each of your turns. -- 8+ | Flying -- Once during each of your turns, you may cast a permanent spell from your graveyard by sacrificing a land in addition to paying its other costs.
+auto={T(other creature|mybattlefield)}:counter(0/0,storedpower,Charge) assorcery
+auto=this(counter{0/0.1.Charge}>=8) becomes(Artifact Creature)
+auto=this(counter{0/0.1.Charge}>=3) maxPlay(land)+1
+grade=Borderline
+[/card]
+
+[card]
+id=9051015
+name=Horizon Explorer
+rarity=R
+mana={2}{G}
+type=Creature
+subtype=Insect Scout
+power=2
+toughness=4
+text=Lands you control enter untapped. -- Whenever you attack a player, create a Lander token. (It's an artifact with "{2}, {T}, Sacrifice this token: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle.")
+auto=@attacking:token(Lander^Lander Artifact^0/0) and!( transforms((,newability[{2}{T}{S}:notaTarget(land[basic]|myLibrary) moveTo(myBattlefield)])) forever )!
+grade=Borderline
+[/card]
+
+[card]
+id=9051016
+name=Scouring Swarm
+rarity=R
+mana={1}{B}{G}
+type=Creature
+subtype=Insect
+power=1
+toughness=1
+abilities=flying
+text=Flying -- Whenever you sacrifice a land, create a tapped token that's a copy of this creature if seven or more land cards are in your graveyard. Otherwise, create a tapped 1/1 black Insect creature token with flying.
+auto=@sacrificed(land|mybattlefield):if type(land|mygraveyard)~morethan~6 then clone(this) else token(Insect^Creature Insect^1/1^black^flying)
+grade=Borderline
+[/card]
+
+[card]
+id=9051017
+name=Moxite Refinery
+rarity=R
+mana={2}
+type=Artifact
+text={2}, {T}, Remove X counters from an artifact or creature you control: Choose one. Activate only as a sorcery. -- • Put X charge counters on target artifact. -- • Put X +1/+1 counters on target creature.
+grade=Unsupported
+[/card]
+
+[card]
+id=9051018
+name=Solar Array
+rarity=R
+mana={3}
+type=Artifact
+text={T}: Add one mana of any color. When you next cast an artifact spell this turn, that spell gains sunburst. (If it's a creature, it enters with a +1/+1 counter on it for each color of mana spent to cast it. Otherwise, it enters with that many charge counters on it.)
+auto={T}:_MANAOFANYCOLOR_
+grade=Borderline
+[/card]
+
+[card]
+id=9051019
+name=Surge Conductor
+rarity=R
+mana={3}
+type=Artifact Creature
+subtype=Robot
+power=3
+toughness=2
+text=Whenever another nontoken artifact you control enters, proliferate. (Choose any number of permanents and/or players, then give each another counter of each kind already there.)
+auto=@movedTo(other artifact[-token]|mybattlefield):_PROLIFERATE_
+grade=Borderline
+[/card]
+
+[card]
+id=9051020
+name=Eumidian Hatchery
+rarity=R
+type=Land
+text={T}, Pay 1 life: Add {B}. Put a hatchling counter on this land. -- When this land is put into a graveyard from the battlefield, for each hatchling counter on it, create a 1/1 black Insect creature token with flying.
+auto={T}{l:1}:add{B} && counter(0/0,1,hatchling) all(this)
+auto=@movedTo(this|graveyard) from(mybattlefield):thisforeach(counter{0/0.1.hatchling}) token(Insect^Creature Insect^1/1^black^flying)
+grade=Borderline
+[/card]
+
+[card]
+id=9051021
+name=Festering Thicket
+rarity=R
+type=Land
+subtype=Swamp Forest
+abilities=cycling
+text=({T}: Add {B} or {G}.) -- This land enters tapped. -- Cycling {2} ({2}, Discard this card: Draw a card.)
+auto=tap(noevent)
+autohand=__CYCLING__({2})
+grade=Borderline
+[/card]
+
+[card]
+id=9051022
+name=Glittering Massif
+rarity=R
+type=Land
+subtype=Mountain Plains
+abilities=cycling
+text=({T}: Add {R} or {W}.) -- This land enters tapped. -- Cycling {2} ({2}, Discard this card: Draw a card.)
+auto=tap(noevent)
+autohand=__CYCLING__({2})
+grade=Borderline
+[/card]
+
+[card]
+id=9051023
+name=Radiant Summit
+rarity=R
+type=Land
+subtype=Mountain Plains
+text=({T}: Add {R} or {W}.) -- This land enters tapped unless you control two or more basic lands.
+auto=if type(land[basic]|mybattlefield)~lessthan~2 then tap(noevent)
+grade=Borderline
+[/card]
+
+[card]
+id=9051024
+name=Vernal Fen
+rarity=R
+type=Land
+subtype=Swamp Forest
+text=({T}: Add {B} or {G}.) -- This land enters tapped unless you control two or more basic lands.
+auto=if type(land[basic]|mybattlefield)~lessthan~2 then tap(noevent)
+grade=Borderline
+[/card]
+
+[card]
+primitive=Swords to Plowshares
+id=9051045
+rarity=U
+[/card]
+
+[card]
+primitive=Swan Song
+id=9051046
+rarity=R
+[/card]
+
+[card]
+primitive=Tezzeret's Gambit
+id=9051047
+rarity=U
+[/card]
+
+[card]
+primitive=Thirst for Knowledge
+id=9051048
+rarity=U
+[/card]
+
+[card]
+primitive=Chaos Warp
+id=9051049
+rarity=R
+[/card]
+
+[card]
+primitive=Farseek
+id=9051050
+rarity=C
+[/card]
+
+[card]
+primitive=Springbloom Druid
+id=9051051
+rarity=C
+[/card]
+
+[card]
+primitive=Binding the Old Gods
+id=9051052
+rarity=U
+[/card]
+
+[card]
+primitive=Arcane Signet
+id=9051053
+rarity=C
+[/card]
+
+[card]
+primitive=Cloud Key
+id=9051054
+rarity=R
+[/card]
+
+[card]
+id=9051055
+name=Gavel of the Righteous
+rarity=R
+mana={2}
+type=Artifact
+subtype=Equipment
+text=At the beginning of combat on your turn, put a charge counter on this Equipment. -- Equipped creature gets +1/+1 for each counter on this Equipment. -- As long as this Equipment has four or more counters on it, equipped creature has double strike. -- Equip—Pay {3} or remove a counter from this Equipment.
+grade=Unsupported
+[/card]
+
+[card]
+primitive=Pentad Prism
+id=9051056
+rarity=U
+[/card]
+
+[card]
+primitive=Sol Ring
+id=9051057
+rarity=U
+[/card]
+
+[card]
+primitive=Battlefield Forge
+id=9051058
+rarity=R
+[/card]
+
+[card]
+primitive=Command Tower
+id=9051059
+rarity=C
+[/card]
+
+[card]
+primitive=Fabled Passage
+id=9051060
+rarity=R
+[/card]
+
+[card]
+primitive=Mountain Valley
+id=9051061
+rarity=U
+[/card]
+
+[card]
+primitive=Terramorphic Expanse
+id=9051062
+rarity=C
+[/card]
+
+[card]
+primitive=Angel of the Ruins
+id=9051063
+rarity=R
+[/card]
+
+[card]
+primitive=Dispatch
+id=9051064
+rarity=U
+[/card]
+
+[card]
+primitive=Fumigate
+id=9051065
+rarity=R
+[/card]
+
+[card]
+primitive=Organic Extinction
+id=9051066
+rarity=R
+[/card]
+
+[card]
+id=9051067
+name=Resourceful Defense
+rarity=R
+mana={2}{W}
+type=Enchantment
+text=Whenever a permanent you control leaves the battlefield, if it had counters on it, put those counters on target permanent you control. -- {4}{W}: Move any number of counters from target permanent you control onto a second target permanent you control.
+grade=Unsupported
+[/card]
+
+[card]
+primitive=Chrome Host Seedshark
+id=9051068
+rarity=R
+[/card]
+
+[card]
+primitive=Cyberdrive Awakener
+id=9051069
+rarity=R
+[/card]
+
+[card]
+primitive=Deepglow Skate
+id=9051070
+rarity=R
+[/card]
+
+[card]
+primitive=Emry, Lurker of the Loch
+id=9051071
+rarity=R
+[/card]
+
+[card]
+primitive=Etherium Sculptor
+id=9051072
+rarity=C
+[/card]
+
+[card]
+primitive=Experimental Augury
+id=9051073
+rarity=C
+[/card]
+
+[card]
+primitive=Kappa Cannoneer
+id=9051074
+rarity=R
+[/card]
+
+[card]
+primitive=Phyrexian Metamorph
+id=9051075
+rarity=R
+[/card]
+
+[card]
+primitive=Pull from Tomorrow
+id=9051076
+rarity=R
+[/card]
+
+[card]
+id=9051077
+name=Ripples of Potential
+rarity=R
+mana={1}{U}
+type=Instant
+text=Proliferate, then choose any number of permanents you control that had a counter put on them this way. Those permanents phase out. (To proliferate, choose any number of permanents and/or players, then give each another counter of each kind already there. Treat phased-out permanents and anything attached to them as though they don't exist until their controller's next turn.)
+grade=Unsupported
+[/card]
+
+[card]
+primitive=Tekuthal, Inquiry Dominus
+id=9051078
+rarity=M
+[/card]
+
+[card]
+primitive=Thought Monitor
+id=9051079
+rarity=R
+[/card]
+
+[card]
+primitive=Thrummingbird
+id=9051080
+rarity=U
+[/card]
+
+[card]
+primitive=Universal Surveillance
+id=9051081
+rarity=R
+[/card]
+
+[card]
+id=9051082
+name=Braids, Arisen Nightmare
+rarity=R
+mana={1}{B}{B}
+type=Legendary Creature
+subtype=Nightmare
+power=3
+toughness=3
+text=At the beginning of your end step, you may sacrifice an artifact, creature, enchantment, land, or planeswalker. If you do, each opponent may sacrifice a permanent of their choice that shares a card type with it. For each opponent who doesn't, that player loses 2 life and you draw a card.
+grade=Unsupported
+[/card]
+
+[card]
+primitive=God-Eternal Bontu
+id=9051083
+rarity=M
+[/card]
+
+[card]
+primitive=Infernal Grasp
+id=9051084
+rarity=U
+[/card]
+
+[card]
+primitive=Night's Whisper
+id=9051085
+rarity=C
+[/card]
+
+[card]
+primitive=Blasphemous Act
+id=9051086
+rarity=R
+[/card]
+
+[card]
+primitive=Chain Reaction
+id=9051087
+rarity=R
+[/card]
+
+[card]
+primitive=Hammer of Purphoros
+id=9051088
+rarity=R
+[/card]
+
+[card]
+primitive=Moraug, Fury of Akoum
+id=9051089
+rarity=M
+[/card]
+
+[card]
+primitive=Sprouting Goblin
+id=9051090
+rarity=U
+[/card]
+
+[card]
+primitive=Aftermath Analyst
+id=9051091
+rarity=U
+[/card]
+
+[card]
+primitive=Augur of Autumn
+id=9051092
+rarity=R
+[/card]
+
+[card]
+primitive=Beast Within
+id=9051093
+rarity=U
+[/card]
+
+[card]
+primitive=Centaur Vinecrasher
+id=9051094
+rarity=R
+[/card]
+
+[card]
+primitive=Cultivate
+id=9051095
+rarity=C
+[/card]
+
+[card]
+primitive=Formless Genesis
+id=9051096
+rarity=R
+[/card]
+
+[card]
+primitive=Groundskeeper
+id=9051097
+rarity=U
+[/card]
+
+[card]
+primitive=Harrow
+id=9051098
+rarity=C
+[/card]
+
+[card]
+id=9051099
+name=Loamcrafter Faun
+rarity=R
+mana={2}{G}
+type=Creature
+subtype=Satyr Druid
+power=3
+toughness=3
+text=When this creature enters, you may discard one or more land cards. When you do, return up to that many target nonland permanent cards from your graveyard to your hand.
+grade=Unsupported
+[/card]
+
+[card]
+primitive=Multani, Yavimaya's Avatar
+id=9051100
+rarity=M
+[/card]
+
+[card]
+primitive=Nature's Lore
+id=9051101
+rarity=U
+[/card]
+
+[card]
+primitive=Oracle of Mul Daya
+id=9051102
+rarity=R
+[/card]
+
+[card]
+primitive=Pest Infestation
+id=9051103
+rarity=R
+[/card]
+
+[card]
+primitive=Rampaging Baloths
+id=9051104
+rarity=R
+[/card]
+
+[card]
+primitive=Roiling Regrowth
+id=9051105
+rarity=U
+[/card]
+
+[card]
+primitive=Satyr Wayfinder
+id=9051106
+rarity=C
+[/card]
+
+[card]
+primitive=Skyshroud Claim
+id=9051107
+rarity=C
+[/card]
+
+[card]
+primitive=Splendid Reclamation
+id=9051108
+rarity=R
+[/card]
+
+[card]
+primitive=Tear Asunder
+id=9051109
+rarity=U
+[/card]
+
+[card]
+primitive=Tireless Tracker
+id=9051110
+rarity=R
+[/card]
+
+[card]
+primitive=Titania, Protector of Argoth
+id=9051111
+rarity=M
+[/card]
+
+[card]
+primitive=World Breaker
+id=9051112
+rarity=M
+[/card]
+
+[card]
+primitive=Alibou, Ancient Witness
+id=9051113
+rarity=M
+[/card]
+
+[card]
+primitive=Enthusiastic Mechanaut
+id=9051114
+rarity=U
+[/card]
+
+[card]
+primitive=Escape to the Wilds
+id=9051115
+rarity=R
+[/card]
+
+[card]
+primitive=Gaze of Granite
+id=9051116
+rarity=R
+[/card]
+
+[card]
+primitive=The Gitrog Monster
+id=9051117
+rarity=M
+[/card]
+
+[card]
+primitive=Jhoira, Weatherlight Captain
+id=9051118
+rarity=R
+[/card]
+
+[card]
+primitive=Juri, Master of the Revue
+id=9051119
+rarity=U
+[/card]
+
+[card]
+primitive=Korvold, Fae-Cursed King
+id=9051120
+rarity=M
+[/card]
+
+[card]
+primitive=Mayhem Devil
+id=9051121
+rarity=U
+[/card]
+
+[card]
+primitive=Mazirek, Kraul Death Priest
+id=9051122
+rarity=R
+[/card]
+
+[card]
+primitive=Omnath, Locus of Rage
+id=9051123
+rarity=M
+[/card]
+
+[card]
+primitive=Putrefy
+id=9051124
+rarity=U
+[/card]
+
+[card]
+primitive=Rakdos Charm
+id=9051125
+rarity=U
+[/card]
+
+[card]
+primitive=Soul of Windgrace
+id=9051126
+rarity=M
+[/card]
+
+[card]
+primitive=Uurg, Spawn of Turg
+id=9051127
+rarity=U
+[/card]
+
+[card]
+primitive=Wake the Past
+id=9051128
+rarity=R
+[/card]
+
+[card]
+primitive=Windgrace's Judgment
+id=9051129
+rarity=R
+[/card]
+
+[card]
+id=9051130
+name=Worldsoul's Rage
+rarity=R
+mana={X}{R}{G}
+type=Sorcery
+text=Worldsoul's Rage deals X damage to any target. Put up to X land cards from your hand and/or graveyard onto the battlefield tapped.
+grade=Unsupported
+[/card]
+
+[card]
+primitive=Astral Cornucopia
+id=9051131
+rarity=R
+[/card]
+
+[card]
+primitive=Coretapper
+id=9051132
+rarity=U
+[/card]
+
+[card]
+primitive=Crystalline Crawler
+id=9051133
+rarity=R
+[/card]
+
+[card]
+primitive=Darksteel Reactor
+id=9051134
+rarity=R
+[/card]
+
+[card]
+primitive=Empowered Autogenerator
+id=9051135
+rarity=R
+[/card]
+
+[card]
+primitive=Etched Oracle
+id=9051136
+rarity=U
+[/card]
+
+[card]
+primitive=Everflowing Chalice
+id=9051137
+rarity=U
+[/card]
+
+[card]
+primitive=Golem Foundry
+id=9051138
+rarity=C
+[/card]
+
+[card]
+primitive=Hangarback Walker
+id=9051139
+rarity=R
+[/card]
+
+[card]
+id=9051140
+name=Lux Artillery
+rarity=R
+mana={4}
+type=Artifact
+text=Whenever you cast an artifact creature spell, it gains sunburst. (It enters with a +1/+1 counter on it for each color of mana spent to cast it.) -- At the beginning of your end step, if there are thirty or more counters among artifacts and creatures you control, this artifact deals 10 damage to each opponent.
+grade=Unsupported
+[/card]
+
+[card]
+primitive=Lux Cannon
+id=9051141
+rarity=R
+[/card]
+
+[card]
+primitive=Mindless Automaton
+id=9051142
+rarity=U
+[/card]
+
+[card]
+primitive=Soul-Guide Lantern
+id=9051143
+rarity=U
+[/card]
+
+[card]
+primitive=Steel Overseer
+id=9051144
+rarity=R
+[/card]
+
+[card]
+primitive=Threefold Thunderhulk
+id=9051145
+rarity=R
+[/card]
+
+[card]
+primitive=Titan Forge
+id=9051146
+rarity=R
+[/card]
+
+[card]
+primitive=Adarkar Wastes
+id=9051147
+rarity=R
+[/card]
+
+[card]
+primitive=Ancient Den
+id=9051148
+rarity=C
+[/card]
+
+[card]
+primitive=Bojuka Bog
+id=9051149
+rarity=C
+[/card]
+
+[card]
+primitive=Buried Ruin
+id=9051150
+rarity=U
+[/card]
+
+[card]
+primitive=Cabaretti Courtyard
+id=9051151
+rarity=C
+[/card]
+
+[card]
+primitive=Canyon Slough
+id=9051152
+rarity=R
+[/card]
+
+[card]
+primitive=Cascade Bluffs
+id=9051153
+rarity=R
+[/card]
+
+[card]
+primitive=Cinder Glade
+id=9051154
+rarity=R
+[/card]
+
+[card]
+primitive=Clifftop Retreat
+id=9051155
+rarity=R
+[/card]
+
+[card]
+primitive=Dakmor Salvage
+id=9051156
+rarity=U
+[/card]
+
+[card]
+primitive=Escape Tunnel
+id=9051157
+rarity=C
+[/card]
+
+[card]
+primitive=Evolving Wilds
+id=9051158
+rarity=C
+[/card]
+
+[card]
+primitive=Exotic Orchard
+id=9051159
+rarity=R
+[/card]
+
+[card]
+primitive=Glacial Fortress
+id=9051160
+rarity=R
+[/card]
+
+[card]
+primitive=Great Furnace
+id=9051161
+rarity=C
+[/card]
+
+[card]
+primitive=Irrigated Farmland
+id=9051162
+rarity=R
+[/card]
+
+[card]
+primitive=Karn's Bastion
+id=9051163
+rarity=R
+[/card]
+
+[card]
+primitive=Karplusan Forest
+id=9051164
+rarity=R
+[/card]
+
+[card]
+primitive=Llanowar Wastes
+id=9051165
+rarity=R
+[/card]
+
+[card]
+primitive=Lonely Sandbar
+id=9051166
+rarity=C
+[/card]
+
+[card]
+primitive=Maestros Theater
+id=9051167
+rarity=C
+[/card]
+
+[card]
+primitive=The Mycosynth Gardens
+id=9051168
+rarity=R
+[/card]
+
+[card]
+primitive=Myriad Landscape
+id=9051169
+rarity=U
+[/card]
+
+[card]
+primitive=Mystic Monastery
+id=9051170
+rarity=U
+[/card]
+
+[card]
+primitive=Razortide Bridge
+id=9051171
+rarity=C
+[/card]
+
+[card]
+primitive=Riveteers Overlook
+id=9051172
+rarity=C
+[/card]
+
+[card]
+primitive=Rocky Tar Pit
+id=9051173
+rarity=U
+[/card]
+
+[card]
+primitive=Rugged Prairie
+id=9051174
+rarity=R
+[/card]
+
+[card]
+primitive=Rustvale Bridge
+id=9051175
+rarity=C
+[/card]
+
+[card]
+primitive=Seat of the Synod
+id=9051176
+rarity=C
+[/card]
+
+[card]
+primitive=Secluded Steppe
+id=9051177
+rarity=C
+[/card]
+
+[card]
+primitive=Sheltered Thicket
+id=9051178
+rarity=R
+[/card]
+
+[card]
+primitive=Shivan Reef
+id=9051179
+rarity=R
+[/card]
+
+[card]
+primitive=Silverbluff Bridge
+id=9051180
+rarity=C
+[/card]
+
+[card]
+primitive=Skycloud Expanse
+id=9051181
+rarity=R
+[/card]
+
+[card]
+primitive=Smoldering Marsh
+id=9051182
+rarity=R
+[/card]
+
+[card]
+primitive=Spire of Industry
+id=9051183
+rarity=R
+[/card]
+
+[card]
+primitive=Sulfur Falls
+id=9051184
+rarity=R
+[/card]
+
+[card]
+primitive=Sulfurous Springs
+id=9051185
+rarity=R
+[/card]
+
+[card]
+primitive=Temple of Enlightenment
+id=9051186
+rarity=R
+[/card]
+
+[card]
+primitive=Temple of Epiphany
+id=9051187
+rarity=R
+[/card]
+
+[card]
+primitive=Temple of Triumph
+id=9051188
+rarity=R
+[/card]
+
+[card]
+primitive=Twilight Mire
+id=9051189
+rarity=R
+[/card]
+
+[card]
+primitive=Viridescent Bog
+id=9051190
+rarity=R
+[/card]
+
+[card]
+primitive=Wastes
+id=9051191
+rarity=L
+[/card]

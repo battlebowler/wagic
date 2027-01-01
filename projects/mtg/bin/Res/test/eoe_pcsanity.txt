@@ -1,0 +1,15 @@
+#PC boot sanity: injected vanilla card present in play (no gameplay)
+[INIT]
+secondmain
+[PLAYER1]
+inplay:Grizzly Bears
+[PLAYER2]
+life:20
+[DO]
+[ASSERT]
+secondmain
+[PLAYER1]
+inplay:Grizzly Bears
+[PLAYER2]
+life:20
+[END]

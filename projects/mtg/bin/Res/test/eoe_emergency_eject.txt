@@ -1,0 +1,25 @@
+#Emergency Eject: "Destroy target nonland permanent. Its controller creates a Lander." P0 targets its OWN creature (Grizzly Bears) so targetcontroller=P0 and the Lander is assertable on P0's battlefield. Cast {2}{W}, target Grizzly Bears, resolve. Expect Grizzly Bears destroyed -> graveyard + one Lander on P0's battlefield.
+[INIT]
+firstmain
+[PLAYER1]
+inplay:Grizzly Bears
+hand:Emergency Eject
+library:Island,Island
+manapool:{W}{W}{W}
+life:20
+[PLAYER2]
+life:20
+[DO]
+Emergency Eject
+Grizzly Bears
+goto secondmain
+[ASSERT]
+secondmain
+[PLAYER1]
+graveyard:Emergency Eject,Grizzly Bears
+inplay:*
+library:*,*
+life:20
+[PLAYER2]
+life:20
+[END]

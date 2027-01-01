@@ -1,0 +1,23 @@
+#Fleshbag AI-vs-AI: P1 AI (5 Swamps) casts Fleshbag; each player sacs a nontoken creature. Expect P1 gy:Grizzly, P2 gy:1.
+seed 1
+[INIT]
+firstmain
+[PLAYER1]
+inplay:Swamp,Swamp,Swamp,Swamp,Swamp,Grizzly Bears
+hand:Fleshbag Marauder
+library:Forest,Forest,Forest
+life:20
+[PLAYER2]
+inplay:Monoist Sentry,Cosmogoyf
+library:Forest,Forest,Forest
+life:20
+[DO]
+ai
+ai
+[ASSERT]
+end
+[PLAYER1]
+graveyard:*
+[PLAYER2]
+graveyard:*
+[END]

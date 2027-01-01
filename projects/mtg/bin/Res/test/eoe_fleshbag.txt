@@ -1,0 +1,24 @@
+#stock Fleshbag Marauder ETB: each player sacs a nontoken creature. Tests controller-line (P1 sacs Grizzly) AND opponent grant (P2 2->1).
+[INIT]
+firstmain
+[PLAYER1]
+inplay:Grizzly Bears
+hand:Fleshbag Marauder
+manapool:{2}{B}
+library:Forest,Forest,Forest
+life:20
+[PLAYER2]
+inplay:Monoist Sentry,Cosmogoyf
+library:Forest,Forest,Forest
+life:20
+[DO]
+Fleshbag Marauder
+goto secondmain
+[ASSERT]
+secondmain
+[PLAYER1]
+inplay:Fleshbag Marauder
+graveyard:Grizzly Bears
+[PLAYER2]
+graveyard:*
+[END]
