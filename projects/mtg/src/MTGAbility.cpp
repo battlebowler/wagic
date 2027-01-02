@@ -4316,11 +4316,13 @@ MTGAbility * AbilityFactory::parseMagicLine(string s, int id, Spell * spell, MTG
             if (splitFrom.size())
                 from = splitFrom[1];
 
+            bool reflectDmg = s.find("reflectdamage") != string::npos;// Comeuppance: reflect the prevented damage back at its source
+
             MTGAbility * ab;
             if (forceUEOT || preventDamageForceOneShot[i])
-                ab = NEW APreventDamageTypesUEOT(observer, id, card, to, from, preventDamageTypes[i]);
+                ab = NEW APreventDamageTypesUEOT(observer, id, card, to, from, preventDamageTypes[i], reflectDmg);
             else
-                ab = NEW APreventDamageTypes(observer, id, card, to, from, preventDamageTypes[i]);
+                ab = NEW APreventDamageTypes(observer, id, card, to, from, preventDamageTypes[i], reflectDmg);
 
             if (preventDamageForceOneShot[i])
                 ab->oneShot = 1;

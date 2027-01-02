@@ -30,9 +30,10 @@ protected:
     int damage;
     bool oneShot;
     Damage::DamageType typeOfDamage;
+    bool reflect;// Comeuppance: when prevention fires, deal the prevented amount back to the source (creature) or the source's controller (noncreature)
 public:
     REDamagePrevention(MTGAbility * _source, TargetChooser *_tcSource = NULL, TargetChooser *_tcTarget = NULL,
-                       int _damage = -1, bool _oneShot = true, Damage::DamageType typeOfDamage = Damage::DAMAGE_ALL_TYPES);
+                       int _damage = -1, bool _oneShot = true, Damage::DamageType typeOfDamage = Damage::DAMAGE_ALL_TYPES, bool _reflect = false);
     WEvent * replace(WEvent *e);
     ~REDamagePrevention();
 };

@@ -5614,8 +5614,9 @@ public:
     string to, from;
     REDamagePrevention * re;
     int type;
+    bool reflect;// Comeuppance: reflect prevented damage back at its source
 
-    APreventDamageTypes(GameObserver* observer, int id, MTGCardInstance * source, string to, string from, int type = 0);
+    APreventDamageTypes(GameObserver* observer, int id, MTGCardInstance * source, string to, string from, int type = 0, bool reflect = false);
     int addToGame();
     int destroy();
     APreventDamageTypes * clone() const;
@@ -5678,7 +5679,8 @@ public:
     APreventDamageTypes * ability;
     vector<APreventDamageTypes *> clones;
     int type;
-    APreventDamageTypesUEOT(GameObserver* observer, int id, MTGCardInstance * source, string to, string from, int type = 0);
+    bool reflect;// Comeuppance: reflect prevented damage back at its source
+    APreventDamageTypesUEOT(GameObserver* observer, int id, MTGCardInstance * source, string to, string from, int type = 0, bool reflect = false);
     int resolve();
     int destroy();
     const string getMenuText();

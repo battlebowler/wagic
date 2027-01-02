@@ -6,9 +6,23 @@
 #include "AllAbilities.h"
 
 REDamagePrevention::REDamagePrevention(MTGAbility * source, TargetChooser *tcSource, TargetChooser *tcTarget, int damage,
-                bool oneShot, Damage::DamageType typeOfDamage) :
-    source(source), tcSource(tcSource), tcTarget(tcTarget), damage(damage), oneShot(oneShot), typeOfDamage(typeOfDamage)
+                bool oneShot, Damage::DamageType typeOfDamage, bool _reflect) :
+    source(source), tcSource(tcSource), tcTarget(tcTarget), damage(damage), oneShot(oneShot), typeOfDamage(typeOfDamage), reflect(_reflect)
 {
+}
+
+//Comeuppance: queue the prevented amount back at the damage's source. Creature source -> damage that creature;
+//noncreature source -> damage the source's controller. Queued on the stack layer (not resolved synchronously)
+//to avoid re-entering damage resolution from inside a replacement effect.
+static void reflectPreventedDamage(MTGAbility * ab, Damage * d)
+{
+    if (!ab || !ab->source || !d || !d->source || d->damage <= 0) return;
+    MTGCardInstance * src = d->source;
+    Damageable * rt = src->isCreature() ? (Damageable *) src : (Damageable *) src->controller();
+    if (!rt) return;
+    GameObserver * g = ab->source->getObserver();
+    if (g && g->mLayers && g->mLayers->stackLayer())
+        g->mLayers->stackLayer()->addDamage(ab->source, rt, d->damage);
 }
 
 WEvent * REDamagePrevention::replace(WEvent *event)
@@ -23,6 +37,7 @@ WEvent * REDamagePrevention::replace(WEvent *event)
     {
         if (damage == -1)
         {
+            if (reflect) reflectPreventedDamage(source, d);// Comeuppance: deal the prevented amount back before zeroing it
             d->damage = 0;
             delete event;
             if (oneShot) damage = 0;

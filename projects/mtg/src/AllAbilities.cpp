@@ -6327,6 +6327,14 @@ int AACloner::resolve()
                 spell->source->life = _target->toughness + abs(_target->tbonus);
             }
         }
+        if (options.find("halfpt") != string::npos)
+        {//Saw in Half: each copy's power/toughness is HALF the copied creature's (last-known) power/toughness, rounded up -- baked into the base stats so no later layer re-expands it
+            int hp = (_target->getCurrentPower() + 1) / 2; if (hp < 0) hp = 0;
+            int ht = (_target->getCurrentToughness() + 1) / 2; if (ht < 0) ht = 0;
+            spell->source->power = spell->source->basepower = spell->source->origpower = hp;
+            spell->source->toughness = spell->source->basetoughness = spell->source->origtoughness = ht;
+            spell->source->life = ht;
+        }
         list<int>::iterator it;
         for (it = awith.begin(); it != awith.end(); it++)
         {//there must be a layer of temporary abilities and original abilities
@@ -8875,8 +8883,8 @@ ALoseSubtypes * ALoseSubtypes::clone() const
 }
 
 //APreventDamageTypes
-APreventDamageTypes::APreventDamageTypes(GameObserver* observer, int id, MTGCardInstance * source, string to, string from, int type) :
-    MTGAbility(observer, id, source), to(to), from(from), type(type)
+APreventDamageTypes::APreventDamageTypes(GameObserver* observer, int id, MTGCardInstance * source, string to, string from, int type, bool reflect) :
+    MTGAbility(observer, id, source), to(to), from(from), type(type), reflect(reflect)
 {
     re = NULL;
 }
@@ -8897,15 +8905,15 @@ int APreventDamageTypes::addToGame()
         fromTc->targetter = NULL;
     if (type != 1 && type != 2)
     {//not adding this creates a memory leak.
-        re = NEW REDamagePrevention(this, fromTc, toTc, -1, false, Damage::DAMAGE_COMBAT);
+        re = NEW REDamagePrevention(this, fromTc, toTc, -1, false, Damage::DAMAGE_COMBAT, reflect);
     }
     else if (type == 1)
     {
-        re = NEW REDamagePrevention(this, fromTc, toTc, -1, false, Damage::DAMAGE_ALL_TYPES);
+        re = NEW REDamagePrevention(this, fromTc, toTc, -1, false, Damage::DAMAGE_ALL_TYPES, reflect);
     }
     else if (type == 2)
     {
-        re = NEW REDamagePrevention(this, fromTc, toTc, -1, false, Damage::DAMAGE_OTHER);
+        re = NEW REDamagePrevention(this, fromTc, toTc, -1, false, Damage::DAMAGE_OTHER, reflect);
     }
     game->replacementEffects->add(re);
     return MTGAbility::addToGame();
@@ -8931,10 +8939,10 @@ APreventDamageTypes::~APreventDamageTypes()
 }
 
 //APreventDamageTypesUEOT
-APreventDamageTypesUEOT::APreventDamageTypesUEOT(GameObserver* observer, int id, MTGCardInstance * source, string to, string from, int type) :
-    InstantAbility(observer, id, source)
+APreventDamageTypesUEOT::APreventDamageTypesUEOT(GameObserver* observer, int id, MTGCardInstance * source, string to, string from, int type, bool reflect) :
+    InstantAbility(observer, id, source), reflect(reflect)
 {
-    ability = NEW APreventDamageTypes(observer, id, source, to, from, type);
+    ability = NEW APreventDamageTypes(observer, id, source, to, from, type, reflect);
 }
 
 int APreventDamageTypesUEOT::resolve()
