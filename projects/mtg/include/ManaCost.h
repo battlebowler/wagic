@@ -164,6 +164,10 @@ public:
     int add(int color, int value, MTGCardInstance * source = NULL, bool extra = false);
     int add(ManaCost * _cost, MTGCardInstance * source = NULL);
     int pay (ManaCost * _cost);
+    //Restricted (exile-only) mana helpers -- `extra` is the player's manaExileOnly pocket (held outside this pool).
+    //When `extra` is NULL/empty these behave exactly like canAfford/pay on this pool alone (so non-exile casts are unchanged).
+    int canAffordWith(ManaCost * _cost, int anytypeofmana, ManaCost * extra);//afford _cost using this pool PLUS extra
+    int payWith(ManaCost * _cost, ManaCost * extra);//pay _cost, draining extra FIRST then this pool; leftover stays in extra
 };
 
 #endif

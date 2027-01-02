@@ -170,6 +170,27 @@ public:
     virtual MTGMayhemRule * clone() const;
 };
 
+// Amazing Spider-Man "grant web-slinging": while a permanent with GRANTWEBSLINGING is in play, each legendary
+// one-or-more-colored spell its controller casts from hand gains web-slinging {G}{W}{U} (pay that + return a
+// tapped creature you control, instead of the mana cost). Mirrors MTGMayhemRule: transiently synthesizes the
+// alternative cost and defers to MTGAlternativeCostRule. Gated on GRANTWEBSLINGING so no other card is affected.
+class MTGGrantWebSlingingRule: public MTGAlternativeCostRule
+{
+public:
+    ManaCost * mBuilt;
+    ManaCost * buildIfGranted(MTGCardInstance * card);
+    int isReactingToClick(MTGCardInstance * card, ManaCost * mana = NULL);
+    int reactToClick(MTGCardInstance * card);
+    virtual ostream& toString(ostream& out) const;
+    MTGGrantWebSlingingRule(GameObserver* observer, int _id);
+    const string getMenuText()
+    {
+        return "Web-slinging";
+    }
+    virtual MTGGrantWebSlingingRule * clone() const;
+    ~MTGGrantWebSlingingRule();
+};
+
 class MTGTempFlashBackRule: public MTGAlternativeCostRule
 {
 public:

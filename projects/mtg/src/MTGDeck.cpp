@@ -362,6 +362,11 @@ int MTGAllCards::processConfLine(string &s, MTGCard *card, CardPrimitive * primi
                     cost->getRetrace()->alternativeName.append(theName);
             }
         }
+        else if (s.find("reducecostiftarget") != string::npos)
+        {//reducecostiftarget=<subtype>:<amount> -- cast-time target-conditional generic-cost reduction (handled in MTGPutInPlayRule::reactToClick)
+            if (!primitive) primitive = NEW CardPrimitive();
+            primitive->reduceCostTargetInfo = val;
+        }
         else if (s.find("rar") != string::npos)
         {//rarity
             if (!card) card = NEW MTGCard();

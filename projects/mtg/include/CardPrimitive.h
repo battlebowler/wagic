@@ -67,6 +67,7 @@ public:
     string magicText;
     int alias;
     string spellTargetType;
+    string reduceCostTargetInfo;// "subtype:amount" -- when this spell is cast, if a chosen target has <subtype>, its generic cost is reduced by <amount> (e.g. "Spider:1"); empty = inactive
     int power;
     int toughness;
     int suspendedTime;

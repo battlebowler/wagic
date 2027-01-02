@@ -157,6 +157,7 @@ void MTGCardInstance::copy(MTGCardInstance * card, bool nolegend)
     lifeOrig = life;
     magicText = data->magicText;
     spellTargetType = data->spellTargetType;
+    reduceCostTargetInfo = data->reduceCostTargetInfo;
     alias = data->alias;
     copiedID = card->copiedID;
     copiedSetID = card->setId;

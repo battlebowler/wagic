@@ -273,7 +273,9 @@ const char* Constants::MTGBasicAbilities[] = {
 	"counterizer", // Loading Zone: doubles counters put on your creatures/Spacecraft/Planets
 	"triggerizer", // Starfield Vocalist / Panharmonicon: ETB-caused triggered abilities of your permanents trigger an additional time
 	"bioengineer", // Bioengineered Future: your creatures enter with +1/+1 per land you played this turn
-	"moonlit" // Moonlit Meditation: first time controller would create tokens each turn, make copies of the enchanted permanent instead
+	"moonlit", // Moonlit Meditation: first time controller would create tokens each turn, make copies of the enchanted permanent instead
+	"grantmayhem", // Green Goblin "Goblin Formula": each nonland card in your graveyard has mayhem equal to its mana cost
+	"grantwebslinging" // Amazing Spider-Man: each legendary colored spell you cast has web-slinging {G}{W}{U}
 };
 
 map<string,int> Constants::MTGBasicAbilitiesMap;

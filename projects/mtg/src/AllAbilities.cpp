@@ -2473,6 +2473,8 @@ int AACopier::resolve()
             if(keepname != "")
                 source->name = keepname; // Keep the original name after the copy. (e.g. "Olag, Ludevic's Hubris")
         }
+        if(options.find("exilesource") != string::npos)//"When you do, exile that card." (#140 Superior Spider-Man exiles the copied-from graveyard card). Gated on the option so ordinary copies are unaffected.
+            _target->controller()->game->putInZone(_target, _target->currentZone, _target->owner->game->exile);
         currentAbilities.clear();
         return 1;
     }

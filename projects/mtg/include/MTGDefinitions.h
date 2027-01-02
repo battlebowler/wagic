@@ -369,7 +369,9 @@ public:
         TRIGGERIZER = 240,//starfield vocalist/panharmonicon: ETB-caused triggers of your permanents fire an extra time
         BIOENGINEER = 241,//bioengineered future: creatures you control enter with +1/+1 per land you played this turn
         MOONLIT = 242,//moonlit meditation: the first time its controller would create tokens each turn, make copies of the enchanted permanent instead
-        NB_BASIC_ABILITIES = 243,
+        GRANTMAYHEM = 243,//green goblin "goblin formula": each nonland card in your graveyard has mayhem equal to its mana cost
+        GRANTWEBSLINGING = 244,//amazing spider-man: each legendary colored spell you cast has web-slinging {G}{W}{U}
+        NB_BASIC_ABILITIES = 245,
 
         RARITY_S = 'S',   //Special Rarity
         RARITY_M = 'M',   //Mythics

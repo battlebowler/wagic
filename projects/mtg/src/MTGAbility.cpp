@@ -2116,6 +2116,7 @@ MTGAbility * AbilityFactory::parseMagicLine(string s, int id, Spell * spell, MTG
         observer->addObserver(NEW MTGFlashBackRule(observer, -1));
         observer->addObserver(NEW MTGTempFlashBackRule(observer, -1));
         observer->addObserver(NEW MTGMayhemRule(observer, -1));
+        observer->addObserver(NEW MTGGrantWebSlingingRule(observer, -1));
         return NULL;
     }
     //alternative cost type bestow
@@ -5487,9 +5488,10 @@ MTGAbility * AbilityFactory::parseMagicLine(string s, int id, Spell * spell, MTG
     if (found != string::npos)
     {
         bool doesntEmptyTilueot = s.find("doesntempty") != string::npos;
+        bool exileOnlyMana = s.find("exileonly") != string::npos;
         ManaCost * output = ManaCost::parseManaCost(s.substr(found),NULL,card);
         Targetable * t = spell ? spell->getNextTarget() : NULL;
-        MTGAbility * a = NEW AManaProducer(observer, id, card, t, output, NULL, who,s.substr(found),doesntEmptyTilueot);
+        MTGAbility * a = NEW AManaProducer(observer, id, card, t, output, NULL, who,s.substr(found),doesntEmptyTilueot,exileOnlyMana);
         a->oneShot = 1;
         if(newName.size())
             ((AManaProducer*)a)->menutext = newName;
@@ -5507,9 +5509,10 @@ MTGAbility * AbilityFactory::parseMagicLine(string s, int id, Spell * spell, MTG
     if (found != string::npos)
     {
         bool doesntEmptyTilueot = s.find("doesntempty") != string::npos;
+        bool exileOnlyMana = s.find("exileonly") != string::npos;
         ManaCost * output = ManaCost::parseManaCost(s.substr(found),NULL,card);
         Targetable * t = spell ? spell->getNextTarget() : NULL;
-        MTGAbility * a = NEW AManaProducer(observer, id, card, t, output, NULL, who,s.substr(found),doesntEmptyTilueot);
+        MTGAbility * a = NEW AManaProducer(observer, id, card, t, output, NULL, who,s.substr(found),doesntEmptyTilueot,exileOnlyMana);
         a->oneShot = 1;
         if(newName.size())
             ((AManaProducer*)a)->menutext = newName;
@@ -7137,6 +7140,7 @@ void AbilityFactory::addAbilities(int _id, Spell * spell)
 MTGAbility * AbilityFactory::getManaReduxAbility(string s, int id, Spell *, MTGCardInstance *card, MTGCardInstance *target)
 {
     int color = -1;
+    replace(s.begin(), s.end(), '^', ','); // allow '^' as a comma-escape so altercost can be nested inside transforms((,newability[... altercost(colorless^+1)])) -- matches the ^ handling the other transforms-embeddable keywords already use; only affects strings that contain '^', so no existing card changes
     string manaCost = s.substr(s.find(",") + 1);
     replace(manaCost.begin(), manaCost.end(), ')', ' ');
     trim(manaCost);
@@ -8480,7 +8484,7 @@ GenericTriggeredAbility* GenericTriggeredAbility::clone() const
  */
 
 AManaProducer::AManaProducer(GameObserver* observer, int id, MTGCardInstance * card, Targetable * t, ManaCost * _output, ManaCost * _cost,
-                int who,string producing, bool doesntEmpty) :
+                int who,string producing, bool doesntEmpty, bool exileOnly) :
     ActivatedAbilityTP(observer, id, card, t, _cost, who)
 {
 
@@ -8491,6 +8495,7 @@ AManaProducer::AManaProducer(GameObserver* observer, int id, MTGCardInstance * c
     Producing = producing;
     menutext = "";
     DoesntEmpty = doesntEmpty;
+    ExileOnly = exileOnly;
     andAbility = NULL;
 }
 
@@ -8528,7 +8533,10 @@ int AManaProducer::resolve()
     if (!player)
         return 0;
     
-    player->getManaPool()->add(output, source);
+    if(ExileOnly)
+        player->manaExileOnly->add(output);//restricted: held outside the main pool so only the from-exile cast path can spend it
+    else
+        player->getManaPool()->add(output, source);
     if(DoesntEmpty)
         player->doesntEmpty->add(output);
 

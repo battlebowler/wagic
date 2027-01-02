@@ -349,7 +349,8 @@ int MTGPutInPlayRule::isReactingToClick(MTGCardInstance * card, ManaCost *)
 #ifdef WIN32
         cost->Dump();
 #endif
-        if (playerMana->canAfford(cost,card->has(Constants::ANYTYPEOFMANA)))
+        ManaCost * _exileMana = player->game->exile->hasCard(card) ? player->manaExileOnly : NULL;//exile-only (restricted) mana may help pay ONLY when the spell is cast from exile
+        if (player->getManaPool()->canAffordWith(cost,card->has(Constants::ANYTYPEOFMANA),_exileMana))
         {
             //-------
             if (card->has(Constants::SUNBURST))
@@ -513,9 +514,47 @@ int MTGPutInPlayRule::reactToClick(MTGCardInstance * card)
         game->mExtraPayment = cost->extraCosts;
         return 0;
     }
-    
+
+    // Cast-time target-conditional generic-cost reduction (e.g. "costs {1} less if it targets a Spider").
+    // Gated on reduceCostTargetInfo being set (no other card sets it) => zero effect on every other card.
+    // Known minor limit: isReactingToClick checks the FULL cost, so the discount cannot by itself make an
+    // otherwise-unaffordable spell castable; it correctly refunds the difference whenever the full cost is affordable.
+    if (card->reduceCostTargetInfo.size() && game->targetChooser)
+    {
+        size_t rcsep = card->reduceCostTargetInfo.find(":");
+        if (rcsep != string::npos)
+        {
+            string rcsub = card->reduceCostTargetInfo.substr(0, rcsep);
+            int rcamt = atoi(card->reduceCostTargetInfo.substr(rcsep + 1).c_str());
+            bool rcmatched = false;
+            Targetable * rct = game->targetChooser->getNextTarget(NULL);
+            while (rct)
+            {
+                MTGCardInstance * rcc = dynamic_cast<MTGCardInstance*>(rct);
+                if (rcc && rcc->hasSubtype(rcsub)) { rcmatched = true; break; }
+                rct = game->targetChooser->getNextTarget(rct);
+            }
+            if (rcmatched && rcamt > 0)
+            {
+                card->getReducedManaCost()->add(Constants::MTG_COLOR_ARTIFACT, rcamt);
+                ManaCost * rcorig = NEW ManaCost();
+                rcorig->copy(card->model->data->getManaCost());
+                if (card->getIncreasedManaCost()->getConvertedCost())
+                    rcorig->add(card->getIncreasedManaCost());
+                if (card->getReducedManaCost()->getConvertedCost())
+                    rcorig->remove(card->getReducedManaCost());
+                card->getManaCost()->copy(rcorig);
+                delete rcorig;
+            }
+        }
+    }
+
     ManaCost * previousManaPool = NEW ManaCost(player->getManaPool());
-    int payResult = player->getManaPool()->pay(card->getManaCost());
+    int payResult;
+    if (player->manaExileOnly->isPositive() && player->game->exile->hasCard(card))
+        payResult = player->getManaPool()->payWith(card->getManaCost(), player->manaExileOnly);//exile-only restricted mana is spent first
+    else
+        payResult = player->getManaPool()->pay(card->getManaCost());
     if (card->getManaCost()->getKicker() && (card->kicked || OptionKicker::KICKER_ALWAYS == options[Options::KICKERPAYMENT].number || card->controller()->isAI()))
     {
         ManaCost * withKickerCost= NEW ManaCost(card->getManaCost());
@@ -693,7 +732,11 @@ int MTGKickerRule::reactToClick(MTGCardInstance * card)
     }
 
     ManaCost * previousManaPool = NEW ManaCost(player->getManaPool());
-    int payResult = player->getManaPool()->pay(card->getManaCost());
+    int payResult;
+    if (player->manaExileOnly->isPositive() && player->game->exile->hasCard(card))
+        payResult = player->getManaPool()->payWith(card->getManaCost(), player->manaExileOnly);//exile-only restricted mana is spent first
+    else
+        payResult = player->getManaPool()->pay(card->getManaCost());
     if (card->getManaCost()->getKicker())
     {  
         ManaCost * withKickerCost= NEW ManaCost(card->getManaCost());
@@ -1236,9 +1279,17 @@ int MTGMayhemRule::isReactingToClick(MTGCardInstance * card, ManaCost * mana)
         return 0;
     if (!card->discarded)
         return 0;
-    if(!card->getManaCost()->getMayhem())
-        return 0;
     ManaCost * mayhemCost = card->getManaCost()->getMayhem();
+    // Green Goblin "Goblin Formula": each nonland card in your graveyard has mayhem equal to its mana cost.
+    // Gated on GRANTMAYHEM (no existing card has it) so every other card keeps the original behavior.
+    if(!mayhemCost && !card->isLand())
+    {
+        for(unsigned int gi = 0; gi < player->game->battlefield->cards.size(); gi++)
+            if(player->game->battlefield->cards[gi] && player->game->battlefield->cards[gi]->has(Constants::GRANTMAYHEM))
+            { mayhemCost = card->getManaCost(); break; }
+    }
+    if(!mayhemCost)
+        return 0;
     if(mayhemCost->extraCosts)
         for(unsigned int i = 0; i < mayhemCost->extraCosts->costs.size();i++)
         {
@@ -1250,6 +1301,13 @@ int MTGMayhemRule::isReactingToClick(MTGCardInstance * card, ManaCost * mana)
 int MTGMayhemRule::reactToClick(MTGCardInstance * card)
 {
     ManaCost * mayhemCost = card->getManaCost()->getMayhem();
+    if(!mayhemCost && !card->isLand())
+    {
+        Player * gp = game->currentlyActing();
+        for(unsigned int gi = 0; gi < gp->game->battlefield->cards.size(); gi++)
+            if(gp->game->battlefield->cards[gi] && gp->game->battlefield->cards[gi]->has(Constants::GRANTMAYHEM))
+            { mayhemCost = card->getManaCost(); break; }
+    }
     if(!mayhemCost) return 0;
     if(mayhemCost->extraCosts)
         for(unsigned int i = 0; i < mayhemCost->extraCosts->costs.size();i++)
@@ -1273,6 +1331,85 @@ ostream& MTGMayhemRule::toString(ostream& out) const
 MTGMayhemRule * MTGMayhemRule::clone() const
 {
     return NEW MTGMayhemRule(*this);
+}
+
+//-------------------------------------------------------------------------
+// Amazing Spider-Man: grant web-slinging {G}{W}{U} to legendary colored spells you cast (from hand).
+// Mirrors MTGMayhemRule. Transiently synthesizes the alternative cost (owned by this rule via mBuilt) and
+// defers to MTGAlternativeCostRule. Gated on a GRANTWEBSLINGING permanent, so no other card is affected.
+//-------------------------------------------------------------------------
+MTGGrantWebSlingingRule::MTGGrantWebSlingingRule(GameObserver* observer, int _id) :
+MTGAlternativeCostRule(observer, _id)
+{
+    aType = MTGAbility::ALTERNATIVE_COST;
+    mBuilt = NULL;
+}
+
+ManaCost * MTGGrantWebSlingingRule::buildIfGranted(MTGCardInstance * card)
+{
+    Player * player = game->currentlyActing();
+    if (!player || !card)
+        return NULL;
+    if (!player->game->hand->hasCard(card))   // web-slinging is paid only from hand
+        return NULL;
+    if (card->isLand())
+        return NULL;
+    if (card->getManaCost() && card->getManaCost()->getAlternative())
+        return NULL;                           // already has its own alternative (e.g. intrinsic web-slinging) -- don't double-grant
+    if (!card->hasType("Legendary"))
+        return NULL;
+    if (card->countColors() < 1)               // "one or more colors"
+        return NULL;
+    bool granted = false;
+    for (unsigned int gi = 0; gi < player->game->battlefield->cards.size(); gi++)
+        if (player->game->battlefield->cards[gi] && player->game->battlefield->cards[gi]->has(Constants::GRANTWEBSLINGING))
+        { granted = true; break; }
+    if (!granted)
+        return NULL;
+    SAFE_DELETE(mBuilt);
+    mBuilt = ManaCost::parseManaCost("{g}{w}{u}{h(creature[tapped]|mybattlefield)}", NULL, card);
+    if (mBuilt)
+        mBuilt->alternativeName = "Web-slinging";
+    return mBuilt;
+}
+
+int MTGGrantWebSlingingRule::isReactingToClick(MTGCardInstance * card, ManaCost * mana)
+{
+    ManaCost * wcost = buildIfGranted(card);
+    if (!wcost)
+        return 0;
+    if (wcost->extraCosts)
+        for (unsigned int i = 0; i < wcost->extraCosts->costs.size(); i++)
+            wcost->extraCosts->costs[i]->setSource(card);
+    return MTGAlternativeCostRule::isReactingToClick(card, mana, wcost);
+}
+
+int MTGGrantWebSlingingRule::reactToClick(MTGCardInstance * card)
+{
+    if (!isReactingToClick(card))   // builds + leaves the synthesized cost in mBuilt
+        return 0;
+    ManaCost * wcost = mBuilt;      // reuse the just-built cost (do NOT rebuild here -- would free the pointer we pay with)
+    if (!wcost)
+        return 0;
+    if (wcost->extraCosts)
+        for (unsigned int i = 0; i < wcost->extraCosts->costs.size(); i++)
+            wcost->extraCosts->costs[i]->setSource(card);
+    card->paymenttype = MTGAbility::ALTERNATIVE_COST;
+    return MTGAlternativeCostRule::reactToClick(card, wcost, ManaCost::MANA_PAID_WITH_ALTERNATIVE);
+}
+
+ostream& MTGGrantWebSlingingRule::toString(ostream& out) const
+{
+    out << "MTGGrantWebSlingingRule ::: (";
+    return MTGAbility::toString(out) << ")";
+}
+MTGGrantWebSlingingRule * MTGGrantWebSlingingRule::clone() const
+{
+    return NEW MTGGrantWebSlingingRule(*this);
+}
+MTGGrantWebSlingingRule::~MTGGrantWebSlingingRule()
+{
+    SAFE_DELETE(mBuilt);
 }
 
 //temporary flashback

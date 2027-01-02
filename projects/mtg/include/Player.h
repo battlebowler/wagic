@@ -100,6 +100,7 @@ public:
     bool DeadLifeState(bool check = false);
     ManaCost * doesntEmpty;
     ManaCost * poolDoesntEmpty;
+    ManaCost * manaExileOnly;// restricted mana that may be spent ONLY to cast spells from exile (e.g. Interdimensional Web Watch). Held OUTSIDE the main pool so ordinary payments never see it; consulted only by the from-exile cast path. Emptied with the pool.
     ManaCost * AuraIncreased;
     ManaCost * AuraReduced;
     void cleanupPhase();

@@ -75,6 +75,7 @@ CardPrimitive::CardPrimitive(CardPrimitive * source)
     for (map<string, string>::const_iterator it = source->magicTexts.begin(); it != source->magicTexts.end(); ++it)
         magicTexts[it->first] = source->magicTexts[it->first];
     spellTargetType = source->spellTargetType;
+    reduceCostTargetInfo = source->reduceCostTargetInfo;
     alias = source->alias;
 }
 
@@ -93,6 +94,7 @@ int CardPrimitive::init()
     magicText = "";
     magicTexts.clear();
     spellTargetType = "";
+    reduceCostTargetInfo = "";
     alias = 0;
     restrictions = NULL;
     dredgeAmount = 0;

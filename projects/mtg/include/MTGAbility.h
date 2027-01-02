@@ -555,7 +555,8 @@ public:
     int tap;
     string Producing;
     bool DoesntEmpty;
-    AManaProducer(GameObserver* observer, int id, MTGCardInstance * card, Targetable * t, ManaCost * _output, ManaCost * _cost = NULL, int who = TargetChooser::UNSET,string producing = "",bool doesntEmpty = false);
+    bool ExileOnly;// mana produced may be spent ONLY to cast spells from exile (routed to the player's manaExileOnly pocket, not the main pool)
+    AManaProducer(GameObserver* observer, int id, MTGCardInstance * card, Targetable * t, ManaCost * _output, ManaCost * _cost = NULL, int who = TargetChooser::UNSET,string producing = "",bool doesntEmpty = false,bool exileOnly = false);
     int isReactingToClick(MTGCardInstance *  _card, ManaCost * mana = NULL);
     int resolve();
     int reactToClick(MTGCardInstance* _card);

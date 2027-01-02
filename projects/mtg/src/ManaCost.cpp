@@ -1276,6 +1276,8 @@ void ManaPool::Empty()
     SAFE_DELETE(suspend);
     SAFE_DELETE(Bestow); SAFE_DELETE(Mayhem);
     SAFE_DELETE(manaUsedToCast);
+    if (player && player->manaExileOnly)
+        player->manaExileOnly->remove(player->manaExileOnly);//exile-only (restricted) mana empties together with the pool
     init();
     WEvent * e = NEW WEventEmptyManaPool(this);
     player->getObserver()->receiveEvent(e);
@@ -1366,5 +1368,42 @@ int ManaPool::pay(ManaCost * _cost)
         }
     }
     current.erase(current.begin(),current.end());
+    return result;
+}
+
+//Can _cost be paid using this pool PLUS the exile-only mana in `extra`?
+//When `extra` is NULL or empty this is exactly canAfford() on this pool, so non-exile casts are unaffected.
+int ManaPool::canAffordWith(ManaCost * _cost, int anytypeofmana, ManaCost * extra)
+{
+    if (!extra || !extra->isPositive())
+        return canAfford(_cost, anytypeofmana);
+    ManaCost combined;
+    combined.copy(this);       // everything in the real pool...
+    combined.add(extra);       // ...plus the restricted exile-only mana
+    return combined.canAfford(_cost, anytypeofmana);
+}
+
+//Pay _cost using this pool plus `extra`, spending the exile-only mana in `extra` FIRST so the
+//real pool is drained last; whatever exile-only mana is left over stays in `extra` (still restricted).
+//When `extra` is NULL or empty this is exactly pay() on this pool.
+int ManaPool::payWith(ManaCost * _cost, ManaCost * extra)
+{
+    if (!extra || !extra->isPositive())
+        return pay(_cost);
+    ManaCost before;
+    before.copy(this);                 // snapshot the real pool before merging
+    this->ManaCost::add(extra);        // temporarily fold the exile-only mana in (base add: no engage events)
+    int result = pay(_cost);           // ManaPool::pay -> fires the genuine consume events for what is spent
+    for (int c = 0; c < Constants::NB_Colors; c++)
+    {
+        int now = getCost(c);
+        int mainKeep = before.getCost(c);
+        if (mainKeep > now) mainKeep = now;   // the real pool keeps at most what it started with (so `extra` is spent first)
+        int extraKeep = now - mainKeep;        // the remainder is restricted mana that went unspent
+        if (mainKeep < now) this->ManaCost::remove(c, now - mainKeep);// pull the unspent restricted mana back out of the pool
+        int curExtra = extra->getCost(c);
+        if (extraKeep > curExtra) extra->add(c, extraKeep - curExtra);
+        else if (extraKeep < curExtra) extra->remove(c, curExtra - extraKeep);
+    }
     return result;
 }
